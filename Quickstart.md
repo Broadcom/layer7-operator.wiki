@@ -1,8 +1,10 @@
-These steps will deploy a gateway with no additional configuration. This gateway deployment will run in ephemeral mode, without an external MySQL database. This is useful if you're new to the Layer7 API Gateway, Kubernetes Operators or you just want to make sure that the Layer7 Operator is up and running. More advanced configuration can be found [here](https://github.com/CAAPIM/layer7-operator/blob/main/link)
+The Layer7 Operator provides advanced Gateway management capabilities that go beyond what Kubernetes can do natively. You can get started by following the steps in this guide.
 
-# Deploy the Layer7 Operator
 
-# Create a Repository Custom Resource
 
-# Create a Gateway Custom Resource
+### Deploy the Layer7 Operator in your Kubernetes Cluster
+
+### Deploy a Repository
+
+### Deploy a Layer7 API Gateway
 
