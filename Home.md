@@ -8,8 +8,7 @@ The Layer7 Gateway Operator, built using the [Operator SDK](https://github.com/o
 
 ### Guides
 * Installing the Operator
-* Creating a Gateway Custom Resource
-* Creating a Repository Custom Resource
+* Creating Custom Resources
 
 
 
