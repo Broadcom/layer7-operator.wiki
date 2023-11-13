@@ -10,7 +10,7 @@ Index
     * [Defining a Repository](#defining-a-repository)
 * [Deploy a Layer7 API Gateway](#deploy-a-layer7-api-gateway)
     * [Inspect Gateways](#inspect-gateways)
-    * [Connect to your Gateway]()
+    * [Connect to your Gateway](#connect-to-your-gateway)
 * [Uninstall](#uninstall)
 
 
