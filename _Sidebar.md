@@ -1,4 +1,4 @@
-# Index
+# Contents
 * [Home](./Home)
 * [Quickstart](./Quickstart)
 * Custom Resources
