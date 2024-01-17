@@ -19,12 +19,22 @@ The following command will deploy the Operator with all of it's required resourc
 
 By default, the Layer7 Operator is namespaced meaning it will be deployed into your current namespace
 ```
-kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.4/bundle.yaml
+kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/bundle.yaml
 ```
 
-If you would like to have the Layer7 Operator watch all namespaces use the following command.
+If you would like to have the Layer7 Operator watch all namespaces you will need to have cert-manager installed.
+
+### Cert manager
+The Cluster deployment requires [cert-manager](https://cert-manager.io/) for the Operators Validating and Mutating WebhookConfigurations.
+
+You can install cert-manager with kubectl. There are additional options [here](https://cert-manager.io/docs/installation/)
 ```
-kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.4/cw-bundle.yaml
+kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.13.3/cert-manager.yaml
+```
+
+Cluster Deployment
+```
+kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/cw-bundle.yaml
 ```
 
 By default all namespaces are watched, to target specific namespaces, download cw-bundle.yaml and update the following
@@ -265,11 +275,11 @@ kubectl delete -f ./myrepository.yaml
 
 If you deployed to a single namespace
 ```
-kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.4/cw-bundle.yaml
+kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/cw-bundle.yaml
 ```
 If you deployed cluster-wide
 ```
-kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.4/bundle.yaml
+kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/bundle.yaml
 ```
 
 

@@ -5,6 +5,7 @@ This section contains more contextual information about the Repository Custom Re
 * [Repository](https://github.com/CAAPIM/layer7-operator/blob/main/docs/repository.md)
 
 ## Index
+* [Overview](#overview)
 * [Basic Repository](#basic-repository)
 * [Authentication](#license)
     * [HTTP Basic](#management-configuration)
@@ -13,10 +14,23 @@ This section contains more contextual information about the Repository Custom Re
 * [Git Repository](#gateway-bundles)
 * [File](#gateway-application-ports)
 
-
-## Basic Repository
+## Overview
 The Repository Controller reconciles external Git repositories (or bundles that can be downloaded via HTTP; e.g. like might be stored in a solution like Artifactory) with the Layer7 Operator. The Repository Controller is responsible for ensuring that the latest commit is always available to be applied to Gateways via [repository references](https://github.com/CAAPIM/layer7-operator/wiki/Gateway-Custom-Resource#repository-references). Repositories must contain valid graphman bundles in json format.
 
+### Limitations for Static Repositories
+The Repository Controller compresses downloaded repositories and stores them as Kubernetes Secrets. These secrets are then mounted to the graphman-static-init container and bootstrapped to the container gateway before it starts.
+- If a compressed repository is greater than 1mb in size (compressed)
+  - A Kubernetes secret will not be created
+    - Credentials will be passed to the graphman-static-init container and it will attempt to clone the repository and bootstrap the contents to the container gateway before it starts
+      - Every Gateway Pod will do this creating a direct dependency on the Git repo
+      - The graphman-static-init container only supports http authentication and git types.
+### Recommendation
+- If you have large policy repositories or need to load aars/jars/additional configuration use an initContainer to bootstrap the configuration to your Gateway. This is also the recommended approach for the Gateway Helm Chart, examples can be found [here](https://github.com/Layer7-Community/Utilities/tree/main/gateway-init-container-examples)
+
+### Alternative
+- Gateway Repository References that are of type dynamic make use of an ephemeral filesystem and do not have size limitations. 
+
+## Basic Repository
 We provide 4 basic repositories [here](https://github.com/CAAPIM/layer7-operator/tree/main/example/repositories) that are used throughout our examples.
 
 Here is a simple representation of how to configure [this](https://github.com/Gazza7205/l7GWMyFramework) Repository that is hosted on github.com
@@ -28,7 +42,7 @@ kind: Repository
 metadata:
   name: l7-gw-myapis
 spec:
-  name: l7-gw-myapis
+  type: git
   enabled: true
   endpoint: https://github.com/Gazza7205/l7GWMyAPIs
   branch: main
@@ -45,7 +59,7 @@ kind: Repository
 metadata:
   name: l7-gw-myapis
 spec:
-  name: l7-gw-myapis
+  type: git
   enabled: true
   endpoint: https://github.com/Gazza7205/l7GWMyAPIs
   tag: 1.0.0
@@ -59,10 +73,9 @@ kind: Repository
 metadata:
   name: file-repository
 spec:
-  name: file-repository
+  type: http
   enabled: true
   endpoint: https://myfileserver/implodedbundle.tar.gz 
-  type: http
   auth: {}
 ```
 
@@ -92,7 +105,7 @@ kind: Repository
 metadata:
   name: l7-gw-myapis
 spec:
-  name: l7-gw-myapis
+  type: git
   enabled: true
   endpoint: https://github.com/Gazza7205/l7GWMyAPIs
   branch: main
@@ -111,7 +124,7 @@ kind: Repository
 metadata:
   name: l7-gw-myapis
 spec:
-  name: l7-gw-myapis
+  type: git
   enabled: true
   endpoint: ssh://git@[yourgitserver.com]/[username]/[reponame]
   branch: main
@@ -144,10 +157,9 @@ kind: Repository
 metadata:
   name: file-repository
 spec:
-  name: file-repository
+  type: http
   enabled: true
   endpoint: https://myfileserver/implodedbundle.tar.gz 
-  type: http
   auth:
     username: username
     token: token
