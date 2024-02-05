@@ -174,13 +174,13 @@ kind: Gateway
 metadata:
   name: ssg
 spec:
-  version: "11.0.00_CR1"
+  version: "11.0.00_CR2"
   license:
     accept: true
     secretName: gateway-license
   app:
     replicas: 1
-    image: docker.io/caapim/gateway:11.0.00_CR1
+    image: docker.io/caapim/gateway:11.0.00_CR2
     management:
       username: admin
       password: 7layer
