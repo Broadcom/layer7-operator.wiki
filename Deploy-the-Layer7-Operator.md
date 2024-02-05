@@ -1,6 +1,4 @@
 # Deploy the Layer7 Operator
-
-
 The following command will deploy the Operator with all of it's required resources.
 
 By default, the Layer7 Operator is namespaced meaning it will be deployed into your current namespace

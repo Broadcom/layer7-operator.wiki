@@ -1,7 +1,20 @@
-# Quickstart
-This quickstart guide assumes you already have a Kubernetes Cluster up and running.
+# Getting Started
+This getting started guide assumes you already have a Kubernetes Cluster up and running.
 
 If you do not have a Kubernetes Cluster available you can try out the Operator with Kind (Kubernetes in Docker). Check out these [examples](https://github.com/CAAPIM/layer7-operator/tree/main/example) for more details
+
+## Prerequisites
+- [Kubernetes](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw-11-0/release-notes_cgw/requirements-and-compatibility.html#concept.dita_req_comp_refresh_gw10cr2_platforms)
+- Gateway v10/11.x License (can be requested via [support](https://support.broadcom.com))
+- [cert-manager](https://cert-manager.io/) if using cluster install
+
+## Compatibility Matrix
+The Layer7 Operator graphman client is strongly typed, meaning changes to the Graphman Schema can cause breaking changes between versions of the Operator/Gateways.
+
+| Operator Version    | Gateway Versions
+| ------------------- | ---------------------------------------------
+| `v1.0.5`            | `10.1.00_CR4, 11.0.00_CR2`
+| `v1.0.4`            | `10.1.00_CR3, 11.0.00_CR1`
 
 Index
 * [Deploy the Layer7 Operator](#deploy-the-layer7-operator)
@@ -14,17 +27,7 @@ Index
 * [Uninstall](#uninstall)
 
 
-## Deploy the Layer7 Operator
-The following command will deploy the Operator with all of it's required resources.
-
-By default, the Layer7 Operator is namespaced meaning it will be deployed into your current namespace
-```
-kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/bundle.yaml
-```
-
-If you would like to have the Layer7 Operator watch all namespaces you will need to have cert-manager installed.
-
-### Cert manager
+### Install Cert manager (Cluster install)
 The Cluster deployment requires [cert-manager](https://cert-manager.io/) for the Operators Validating and Mutating WebhookConfigurations.
 
 You can install cert-manager with kubectl. There are additional options [here](https://cert-manager.io/docs/installation/)
@@ -32,7 +35,10 @@ You can install cert-manager with kubectl. There are additional options [here](h
 kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.13.3/cert-manager.yaml
 ```
 
-Cluster Deployment
+## Deploy the Layer7 Operator
+The following command will deploy the Operator with all of it's required resources.
+
+- Cluster Deployment
 ```
 kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/cw-bundle.yaml
 ```
@@ -52,14 +58,19 @@ env:
     value: "ns1,ns2,ns3"
 ```
 
+- Namespaced Deployment (deploy into and manage a single namespace)
+```
+kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/bundle.yaml
+```
+
 ### View the Layer7 Operator logs
-If you deployed the Operator in Namespaced mode (or using bundle.yaml) you can use the following to get the Operator logs
-```
-kubectl logs -f $(kubectl get pods -oname | grep layer7-operator-controller-manager) manager
-```
 If you deployed the Operator to watch all,multiple or a specific Namespace (cw-bundle.yaml) you can use the following to get the Operator logs
 ```
 kubectl -n layer7-operator-system logs -f $(kubectl -n layer7-operator-system get pods -oname | grep layer7-operator-controller-manager) manager
+```
+If you deployed the Operator in Namespaced mode (or using bundle.yaml) you can use the following to get the Operator logs
+```
+kubectl logs -f $(kubectl get pods -oname | grep layer7-operator-controller-manager) manager
 ```
 
 ## Create a Repository
@@ -282,7 +293,7 @@ If you deployed cluster-wide
 kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/bundle.yaml
 ```
 
-
+[Back to Home](./Home.md)
 
 
 
