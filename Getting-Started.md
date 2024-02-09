@@ -36,6 +36,8 @@ kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/
 ```
 
 ## Deploy the Layer7 Operator
+The Layer7 Operator can be deployed using [Helm](https://github.com/CAAPIM/layer7-operator/tree/main/charts/layer7-operator), though this getting started guide demonstrates deploying the Layer7 Operator using `kubectl` commands.
+
 The following command will deploy the Operator with all of it's required resources.
 
 - Cluster Deployment
