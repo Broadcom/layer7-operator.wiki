@@ -100,7 +100,6 @@ spec:
   type: git
   endpoint: https://github.com/Gazza7205/l7GWMyAPIs
   branch: main
-  type: git
 ```
 Create the repository
 ```
@@ -142,6 +141,7 @@ spec:
   branch: main
   enabled: true
   endpoint: https://github.com/Gazza7205/l7GWMyAPIs
+  type: git
 status:
   commit: 8fc74669689abe781645dac214ebf26eb7480c78
   name: l7-gw-myapis
