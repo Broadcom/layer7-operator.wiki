@@ -97,6 +97,7 @@ metadata:
   name: l7-gw-myapis
 spec:
   enabled: true
+  type: git
   endpoint: https://github.com/Gazza7205/l7GWMyAPIs
   branch: main
   type: git
@@ -161,6 +162,9 @@ There are 4 [examples](https://github.com/CAAPIM/layer7-operator/tree/main/examp
 
 
 Create a Kubernetes Secret with your Gateway license
+
+_**NOTE: Replace the example license file path below with your path to a valid XML formatted license file for your gateway version.**_
+
 ```
 kubectl create secret generic gateway-license --from-file=./exercise1-resources/license.xml
 ```
