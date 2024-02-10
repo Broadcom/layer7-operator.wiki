@@ -96,10 +96,10 @@ kind: Repository
 metadata:
   name: l7-gw-myapis
 spec:
-  name: l7-gw-myapis
   enabled: true
   endpoint: https://github.com/Gazza7205/l7GWMyAPIs
   branch: main
+  type: git
 ```
 Create the repository
 ```
@@ -141,7 +141,6 @@ spec:
   branch: main
   enabled: true
   endpoint: https://github.com/Gazza7205/l7GWMyAPIs
-  name: l7-gw-myapis
 status:
   commit: 8fc74669689abe781645dac214ebf26eb7480c78
   name: l7-gw-myapis
@@ -184,6 +183,8 @@ spec:
     replicas: 1
     image: docker.io/caapim/gateway:11.0.00_CR2
     management:
+      graphman:
+        enabled: true
       username: admin
       password: 7layer
       cluster:
