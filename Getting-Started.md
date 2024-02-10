@@ -96,8 +96,8 @@ kind: Repository
 metadata:
   name: l7-gw-myapis
 spec:
-  name: l7-gw-myapis
   enabled: true
+  type: git
   endpoint: https://github.com/Gazza7205/l7GWMyAPIs
   branch: main
 ```
