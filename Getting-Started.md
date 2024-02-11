@@ -24,6 +24,7 @@ Index
 * [Deploy a Layer7 API Gateway](#deploy-a-layer7-api-gateway)
     * [Inspect Gateways](#inspect-gateways)
     * [Connect to your Gateway](#connect-to-your-gateway)
+    * [Call an API](#call-an-api)
 * [Uninstall](#uninstall)
 
 
@@ -307,6 +308,8 @@ We will assume that you do not have an EXTERNAL-IP available
     * username: ```admin```
     * password: ```7layer```
     * gateway: ```localhost:9443```
+
+#### Call an API
 
 In Policy Manager you will see a folder called myApis that contains 4 APIS. Calling Rest Api 1 and Rest Api 2 will fail because they depend on policy fragments that are part of the framework repository. These can be added by following the [examples here](https://github.com/CAAPIM/layer7-operator/tree/main/example).
 
