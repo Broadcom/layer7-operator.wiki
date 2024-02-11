@@ -304,9 +304,9 @@ We will assume that you do not have an EXTERNAL-IP available
 * Open a new terminal
     * ```kubectl port-forward svc/ssg 9443```
 * Connect through Policy Manager
-    * username: admin
-    * password: 7layer
-    * gateway: localhost:9443
+    * username: ```admin```
+    * password: ```7layer```
+    * gateway: ```localhost:9443```
 
 In Policy Manager you will see a folder called myApis that contains 4 APIS. Calling Rest Api 1 and Rest Api 2 will fail because they depend on policy fragments that are part of the framework repository. These can be added by following the [examples here](https://github.com/CAAPIM/layer7-operator/tree/main/example).
 
