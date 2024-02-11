@@ -308,7 +308,15 @@ We will assume that you do not have an EXTERNAL-IP available
     * password: 7layer
     * gateway: localhost:9443
 
-In Policy Manager you will see a folder called myApis that contains 4 APIS. Calling api1 and api2 will fail because they depend on policy fragments that are part of the framework repository, api3 has no dependencies and should return a valid response. These can be added by following the [examples](https://github.com/CAAPIM/layer7-operator/tree/main/example) here
+In Policy Manager you will see a folder called myApis that contains 4 APIS. Calling Rest Api 1 and Rest Api 2 will fail because they depend on policy fragments that are part of the framework repository. These can be added by following the [examples here](https://github.com/CAAPIM/layer7-operator/tree/main/example).
+
+Rest Api 3 has no dependencies and should return a valid response. To try it out, port forward to 8443:
+
+```kubectl port-forward svc/ssg 8443```
+
+And use an curl to call the API:
+
+```curl -k https://localhost:8443/api3```
 
 ## Uninstall
 Run the following commands to remove all of the components that you installed during this tutorial.
