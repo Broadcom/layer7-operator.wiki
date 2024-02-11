@@ -222,6 +222,39 @@ You can inspect the Gateway Custom Resource in the same way you did repositories
 kubectl get gateway ssg -oyaml
 ```
 
+### Test your Gateway Deployment
+```
+kubectl get svc
+
+NAME  TYPE           CLUSTER-IP     EXTERNAL-IP         PORT(S)                         AGE
+ssg   LoadBalancer   10.68.4.161    ***34.89.84.69***   8443:31747/TCP,9443:30778/TCP   41m
+
+if your output looks like this that means you don't have an External IP Provisioner in your Kubernetes Cluster. You can still access your Gateway using port-forward.
+
+NAME  TYPE           CLUSTER-IP    EXTERNAL-IP     PORT(S)                         AGE
+ssg   LoadBalancer   10.68.4.126   <PENDING>       8443:31384/TCP,9443:31359/TCP   7m39s
+```
+
+If EXTERNAL-IP is stuck in \<PENDING> state
+```
+kubectl port-forward svc/ssg 8443:8443
+```
+
+```
+curl https://34.89.84.69:8443/api3 -k
+
+or if you used port-forward
+
+curl https://localhost:8443/api3 -k
+
+```
+Response
+```
+{
+    "message": "Thanks for getting started at 2024-02-11T12:53:09.316Z!"
+}
+```
+
 #### Connect to your Gateway
 One of the primary goals of the Layer7 Operator is to enable Operating Layer7 Gateways in Ephemeral Mode (without an external MySQL Database (policy/config store)). The Gateway you created does not have any database configuration, any changes you make to policy or config will be overridden when the Gateway Pod is removed/restarted/upgraded. If you have multiple replicas, configuration changes will only affect the Pod that you're connected to. Repositories enable the Gateway to use an external source of truth for config/services, changes to referenced repositories will result in all Gateways in a deployment getting updated.
 
@@ -275,7 +308,7 @@ We will assume that you do not have an EXTERNAL-IP available
     * password: 7layer
     * gateway: localhost:9443
 
-In Policy Manager you will see a folder called myApis that contains 3 APIS. Calling api1 and api2 will fail because they depend on policy fragments that are part of the framework repository. These can be added by following the [examples](https://github.com/CAAPIM/layer7-operator/tree/main/example) here
+In Policy Manager you will see a folder called myApis that contains 4 APIS. Calling api1 and api2 will fail because they depend on policy fragments that are part of the framework repository, api3 has no dependencies and should return a valid response. These can be added by following the [examples](https://github.com/CAAPIM/layer7-operator/tree/main/example) here
 
 ## Uninstall
 Run the following commands to remove all of the components that you installed during this tutorial.
@@ -298,6 +331,12 @@ kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1
 If you deployed cluster-wide
 ```
 kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/bundle.yaml
+```
+
+* Remove Cert-Manager
+If you deployed cert-manager
+```
+kubectl delete -f https://github.com/cert-manager/cert-manager/releases/download/v1.13.3/cert-manager.yaml
 ```
 
 [Back to Home](./Home.md)
