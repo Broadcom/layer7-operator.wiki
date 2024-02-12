@@ -263,10 +263,10 @@ app:
       protocol: TCP
 ```
 
+The following sections will assume that you do not have an EXTERNAL-IP available, and will use port forwarding to connect to Policy Manager and an API.
+
 #### Connect with Policy Manager
 Though we have deployed an ephemeral Gateway whose configuration we're managing with Gateway and Repository custom resources, and you would not normally want or need to connect to such Gateways using Policy Manager, our example has defined a service port for Management traffic on 9443 that can be connected to with Policy Manager.
-
-We will assume that you do not have an EXTERNAL-IP available
 
 * Open a new terminal
     * ```kubectl port-forward svc/ssg 9443```
