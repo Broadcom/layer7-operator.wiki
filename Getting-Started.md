@@ -26,6 +26,7 @@ Index
     * [Connect to your Gateway](#connect-to-your-gateway)
     * [Call an API](#call-an-api)
 * [Uninstall](#uninstall)
+* [Share Your Experience](#share-your-experience)
 
 
 ### Install Cert manager (Cluster install)
@@ -358,6 +359,10 @@ If you deployed cert-manager
 ```
 kubectl delete -f https://github.com/cert-manager/cert-manager/releases/download/v1.13.3/cert-manager.yaml
 ```
+
+## Share Your Experience
+Now that you have gone through the getting started exercise yourself, share your experience with others by sharing a link to this [getting started recording](https://www.youtube.com/watch?v=Mrl1cK0AShw)!
+
 
 [Back to Home](./Home.md)
 
