@@ -225,61 +225,22 @@ kubectl get gateway ssg -oyaml
 ```
 
 ### Test your Gateway Deployment
+Now that you've deployed a Gateway, you can connect with Policy Manager to view its configuration or with an API client to send API requests.
+
+First, get the Gateway service:
 ```
 kubectl get svc
-
+```
+Our example uses a service type of LoadBalancer. If your Kubernetes environment has a LoadBalancer provisioner and is able to provision an EXTERNAL-IP for the Gateway service, the result may look like this and you can use the EXTERNAL-IP address provided:
+```
 NAME  TYPE           CLUSTER-IP     EXTERNAL-IP         PORT(S)                         AGE
 ssg   LoadBalancer   10.68.4.161    ***34.89.84.69***   8443:31747/TCP,9443:30778/TCP   41m
+```
 
-if your output looks like this that means you don't have an External IP Provisioner in your Kubernetes Cluster. You can still access your Gateway using port-forward.
-
+If your Kubernetes environment does not have a LoadBalancer provisioner or your environment is restricted from allocating external IP addresses, your Gateway service will look like this with the EXTERNAL-IP address in the <PENDING> state and you can use port forwarding instead:
+```
 NAME  TYPE           CLUSTER-IP    EXTERNAL-IP     PORT(S)                         AGE
 ssg   LoadBalancer   10.68.4.126   <PENDING>       8443:31384/TCP,9443:31359/TCP   7m39s
-```
-
-If EXTERNAL-IP is stuck in \<PENDING> state
-```
-kubectl port-forward svc/ssg 8443:8443
-```
-
-```
-curl https://34.89.84.69:8443/api3 -k
-
-or if you used port-forward
-
-curl https://localhost:8443/api3 -k
-
-```
-Response
-```
-{
-    "message": "Thanks for getting started at 2024-02-11T12:53:09.316Z!"
-}
-```
-
-#### Connect to your Gateway
-One of the primary goals of the Layer7 Operator is to enable Operating Layer7 Gateways in Ephemeral Mode (without an external MySQL Database (policy/config store)). The Gateway you created does not have any database configuration, any changes you make to policy or config will be overridden when the Gateway Pod is removed/restarted/upgraded. If you have multiple replicas, configuration changes will only affect the Pod that you're connected to. Repositories enable the Gateway to use an external source of truth for config/services, changes to referenced repositories will result in all Gateways in a deployment getting updated.
-
-There are two repositoryReference types
-* static
-    * results in a gateway deployment upgrade (rolling restart)
-* dynamic
-    * runtime updates to all pods in a Gateway Deployment
-
-In our example we define two service ports with a service type of LoadBalancer.
-* 8443 (default port for Gateway traffic)
-* 9443 (default port for Management traffic)
-
-If your Kubernetes environment does not have a LoadBalancer provisioner or your environment is restricted from allocating external IPs your Gateway service will look like this
-
-Get the service
-```
-kubectl get svc
-```
-output
-```
-NAME                             TYPE           CLUSTER-IP      EXTERNAL-IP   PORT(S)                         AGE
-ssg                              LoadBalancer   10.96.106.222   <pending>     8443:30783/TCP,9443:30838/TCP   60s
 ```
 
 Service Annotations are used by Kubernetes Vendors to create Internal LoadBalancers where these restrictions apply. Below are two examples for GKE and AKS, each vendor maintains their own supported annotations, it's always best to check their documentation to find the latest configuration recommendations/options.
@@ -301,6 +262,9 @@ app:
       protocol: TCP
 ```
 
+#### Connect with Policy Manager
+Though we have deployed an ephemeral Gateway whose configuration we're managing with Gateway and Repository custom resources, and you would not normally want or need to connect to such Gateways using Policy Manager, our example has defined a service port for Management traffic on 9443 that can be connected to with Policy Manager.
+
 We will assume that you do not have an EXTERNAL-IP available
 
 * Open a new terminal
@@ -311,6 +275,7 @@ We will assume that you do not have an EXTERNAL-IP available
     * gateway: ```localhost:9443```
 
 #### Call an API
+Our example has also defined a service port for Gateway traffic on 8443 that can be used to call APIs on the Gateway.
 
 In Policy Manager you will see a folder called myApis that contains 4 APIS. Calling Rest Api 1 and Rest Api 2 will fail because they depend on policy fragments that are part of the framework repository. These can be added by following the [examples here](https://github.com/CAAPIM/layer7-operator/tree/main/example).
 
