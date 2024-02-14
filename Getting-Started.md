@@ -38,7 +38,7 @@ You can install cert-manager with kubectl. There are additional options [here](h
 kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.13.3/cert-manager.yaml
 ```
 
-**_Note: You should watch the status of the cert manager deployment, and wait until all resources are ready before proceeding to the next step._**
+**_Note: You should watch the status of the cert manager deployment, and wait until all resources are ready before proceeding to the next step. Depending on your environment, and how fast resources deploy, you may want to do something similar after other steps of this getting started guide._**
 ```
 watch kubectl get all -n cert-manager
 ```
