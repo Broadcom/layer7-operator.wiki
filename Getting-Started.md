@@ -38,6 +38,11 @@ You can install cert-manager with kubectl. There are additional options [here](h
 kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.13.3/cert-manager.yaml
 ```
 
+**_Note: You should watch the status of the cert manager deployment, and wait until all resources are ready before proceeding to the next step._**
+```
+watch kubectl get all -n cert-manager
+```
+
 ## Deploy the Layer7 Operator
 The Layer7 Operator can be deployed using [Helm](https://github.com/CAAPIM/layer7-operator/tree/main/charts/layer7-operator), though this getting started guide demonstrates deploying the Layer7 Operator using `kubectl` commands.
 
