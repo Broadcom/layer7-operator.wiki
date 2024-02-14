@@ -1,7 +1,7 @@
 # Getting Started
 This getting started guide assumes you already have a Kubernetes Cluster up and running.
 
-If you do not have a Kubernetes Cluster available you can try out the Operator with Kind (Kubernetes in Docker). Check out these [examples](https://github.com/CAAPIM/layer7-operator/tree/main/example) for more details
+If you do not have a Kubernetes Cluster available you can try out the Operator with Kind (Kubernetes in Docker). Check out [this guide](./Using-Kind) to get set up.
 
 ## Prerequisites
 - [Kubernetes](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw-11-0/release-notes_cgw/requirements-and-compatibility.html#concept.dita_req_comp_refresh_gw10cr2_platforms)
@@ -48,33 +48,41 @@ The Layer7 Operator can be deployed using [Helm](https://github.com/CAAPIM/layer
 
 The following commands will deploy the Operator with all of it's required resources. _**Choose either a cluster deployment or a namespaced deployment, not both.**_
 
-- Cluster Deployment
-```
-kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/cw-bundle.yaml
-```
 
-By default all namespaces are watched, to target specific namespaces, download cw-bundle.yaml and update the following
+<details>
+  <summary><h3>Cluster Deployment</h3></summary>
 
-Default
-```
-env:
-  - name: WATCH_NAMESPACE
-    value: ""
-```
-Watch specific namespaces
-```
-env:
-  - name: WATCH_NAMESPACE
-    value: "ns1,ns2,ns3"
-```
+  ```
+  kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/cw-bundle.yaml
+  ```
 
-- Namespaced Deployment (deploy into and manage a single namespace)
-```
-kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/bundle.yaml
-```
+  By default all namespaces are watched, to target specific namespaces, download cw-bundle.yaml and update the following
+
+  Default
+  ```
+  env:
+    - name: WATCH_NAMESPACE
+      value: ""
+  ```
+  Watch specific namespaces
+  ```
+  env:
+    - name: WATCH_NAMESPACE
+      value: "ns1,ns2,ns3"
+  ```
+</details>
+
+<details>
+  <summary><h3>Namespaced Deployment (deploy into and manage a single namespace)</h3></summary>
+
+  ```
+  kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/bundle.yaml
+  ```
+</details>
+
 
 ### View the Layer7 Operator logs
-If you deployed the Operator to watch all,multiple or a specific Namespace (cw-bundle.yaml) you can use the following to get the Operator logs
+If you deployed the Operator to watch all, multiple or a specific Namespace (cw-bundle.yaml - Cluster Deployment) you can use the following to get the Operator logs
 ```
 kubectl -n layer7-operator-system logs -f $(kubectl -n layer7-operator-system get pods -oname | grep layer7-operator-controller-manager) manager
 ```
