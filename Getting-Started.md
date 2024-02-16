@@ -326,11 +326,11 @@ kubectl delete -f ./myrepository.yaml
 
 If you deployed to a single namespace
 ```
-kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/cw-bundle.yaml
+kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/bundle.yaml
 ```
 If you deployed cluster-wide
 ```
-kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/bundle.yaml
+kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/cw-bundle.yaml
 ```
 
 * Remove Cert-Manager
