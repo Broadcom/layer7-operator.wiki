@@ -29,29 +29,30 @@ Index
 * [Uninstall](#uninstall)
 * [Share Your Experience](#share-your-experience)
 
-
-### Install Cert manager (Cluster install)
-The Cluster deployment requires [cert-manager](https://cert-manager.io/) for the Operators Validating and Mutating WebhookConfigurations.
-
-You can install cert-manager with kubectl. There are additional options [here](https://cert-manager.io/docs/installation/)
-```
-kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.13.3/cert-manager.yaml
-```
-
-**_Note: You should watch the status of the cert manager deployment, and wait until all resources are ready before proceeding to the next step. Depending on your environment, and how fast resources deploy, you may want to do something similar after other steps of this getting started guide._**
-```
-watch kubectl get all -n cert-manager
-```
-
 ## Deploy the Layer7 Operator
 The Layer7 Operator can be deployed using [Helm](https://github.com/CAAPIM/layer7-operator/tree/main/charts/layer7-operator), though this getting started guide demonstrates deploying the Layer7 Operator using `kubectl` commands.
 
 The following commands will deploy the Operator with all of it's required resources. _**Choose either a cluster deployment or a namespaced deployment, not both.**_
 
+With a cluster deployment, the Operator will monitor all namespaces for Layer7 custom resources by default, though this can be configured. With a namespaced deployment, the Operator will only monitor the namespace it's deployed to for Layer7 customer resources. _**In most cases, a cluster deployment is recommended.**_
 
 <details>
   <summary><h3>Cluster Deployment</h3></summary>
 
+  #### Install Cert Manager
+  The Cluster deployment requires [cert-manager](https://cert-manager.io/) for the Operators Validating and Mutating WebhookConfigurations.
+
+  You can install cert-manager with kubectl. There are additional options [here](https://cert-manager.io/docs/installation/)
+  ```
+  kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/v1.13.3/cert-manager.yaml
+  ```
+
+  **_Note: You should watch the status of the cert manager deployment, and wait until all resources are ready before proceeding to the next step. Depending on your environment, and how fast resources deploy, you may want to do something similar after other steps of this getting started guide._**
+  ```
+  watch kubectl get all -n cert-manager
+  ```
+
+  #### Deploy the Layer7 Operator
   ```
   kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/cw-bundle.yaml
   ```
@@ -71,15 +72,14 @@ The following commands will deploy the Operator with all of it's required resour
       value: "ns1,ns2,ns3"
   ```
 </details>
-
 <details>
-  <summary><h3>Namespaced Deployment (deploy into and manage a single namespace)</h3></summary>
+  <summary><h3>Namespaced Deployment</h3></summary>
 
+  #### Deploy the Layer7 Operator
   ```
   kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/bundle.yaml
   ```
 </details>
-
 
 ### View the Layer7 Operator logs
 If you deployed the Operator to watch all, multiple or a specific Namespace (cw-bundle.yaml - Cluster Deployment) you can use the following to get the Operator logs
@@ -323,21 +323,25 @@ kubectl delete -f ./myrepository.yaml
 ```
 
 * Remove Operator
+<details>
+  <summary><B>Namespaced Deployment</B></summary>
 
-If you deployed to a single namespace
-```
-kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/bundle.yaml
-```
-If you deployed cluster-wide
-```
-kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/cw-bundle.yaml
-```
+  ```
+  kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/bundle.yaml
+  ```
+</details>
+<details>
+  <summary><B>Cluster Deployment</B></summary>
 
-* Remove Cert-Manager
-If you deployed cert-manager
-```
-kubectl delete -f https://github.com/cert-manager/cert-manager/releases/download/v1.13.3/cert-manager.yaml
-```
+  ```
+  kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/cw-bundle.yaml
+  ```
+
+  If you deployed cert-manager
+  ```
+  kubectl delete -f https://github.com/cert-manager/cert-manager/releases/download/v1.13.3/cert-manager.yaml
+  ```
+</details>
 
 ## Share Your Experience
 Now that you have gone through the getting started exercise yourself, share your experience with others by sharing a link to this [getting started recording](https://www.youtube.com/watch?v=Mrl1cK0AShw)!
