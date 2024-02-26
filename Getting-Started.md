@@ -34,10 +34,10 @@ The Layer7 Operator can be deployed using [Helm](https://github.com/CAAPIM/layer
 
 The following commands will deploy the Operator with all of it's required resources. _**Choose either a cluster deployment or a namespaced deployment, not both.**_
 
-With a cluster deployment, the Operator will monitor all namespaces for Layer7 custom resources by default, though this can be configured. With a namespaced deployment, the Operator will only monitor the namespace it's deployed to for Layer7 customer resources. _**In most cases, a cluster deployment is recommended.**_
+With a cluster deployment, the Operator will monitor all namespaces for Layer7 custom resources by default, though this can be configured. With a namespaced deployment, the Operator will only monitor the namespace it's deployed to for Layer7 customer resources. _**In most cases, a cluster deployment is recommended.**_ 
 
 <details>
-  <summary><h3>Cluster Deployment</h3></summary>
+  <summary><B>Cluster Deployment</B></summary>
 
   #### Install Cert Manager
   The Cluster deployment requires [cert-manager](https://cert-manager.io/) for the Operators Validating and Mutating WebhookConfigurations.
@@ -73,9 +73,8 @@ With a cluster deployment, the Operator will monitor all namespaces for Layer7 c
   ```
 </details>
 <details>
-  <summary><h3>Namespaced Deployment</h3></summary>
+  <summary><B>Namespaced Deployment</B></summary>
 
-  #### Deploy the Layer7 Operator
   ```
   kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/bundle.yaml
   ```
