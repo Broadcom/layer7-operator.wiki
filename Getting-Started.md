@@ -56,6 +56,11 @@ With a cluster deployment, the Operator will monitor all namespaces for Layer7 c
   ```
   kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/cw-bundle.yaml
   ```
+  
+  Watch for the Layer7 Operator pod to be ready:
+  ```
+  watch kubectl get all -n layer7-operator-system
+  ```
 
   By default all namespaces are watched, to target specific namespaces, download cw-bundle.yaml and update the following
 
@@ -77,6 +82,11 @@ With a cluster deployment, the Operator will monitor all namespaces for Layer7 c
 
   ```
   kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/bundle.yaml
+  ```
+
+  Watch for the Layer7 Operator pod to be ready:
+  ```
+  watch kubectl get all
   ```
 </details>
 
