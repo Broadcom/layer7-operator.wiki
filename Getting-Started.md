@@ -34,7 +34,7 @@ The Layer7 Operator can be deployed using [Helm](https://github.com/CAAPIM/layer
 
 The following commands will deploy the Operator with all of it's required resources. _**Choose either a cluster deployment or a namespaced deployment, not both.**_
 
-With a cluster deployment, the Operator will monitor all namespaces for Layer7 custom resources by default, though this can be configured. With a namespaced deployment, the Operator will only monitor the namespace it's deployed to for Layer7 customer resources. _**In most cases, a cluster deployment is recommended.**_ 
+With a cluster deployment, the Operator will monitor all namespaces for Layer7 custom resources by default, though this can be configured. With a namespaced deployment, the Operator will only monitor the namespace it's deployed to for Layer7 customer resources. _**In most cases, a cluster deployment is recommended.**_ Cluster deployments include validating and mutating webhooks that can automatically reject invalid configurations and handle Gateway and Repository Custom Resources across upgrades which may include API changes. Cluster deployments are also only deployed once and are therefore simpler to upgrade.
 
 <details>
   <summary><B>Cluster Deployment</B></summary>
