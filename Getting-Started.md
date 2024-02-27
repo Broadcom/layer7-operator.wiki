@@ -30,7 +30,7 @@ Index
 * [Share Your Experience](#share-your-experience)
 
 ## Deploy the Layer7 Operator
-The Layer7 Operator can be deployed using [Helm](https://github.com/CAAPIM/layer7-operator/tree/main/charts/layer7-operator), though this getting started guide demonstrates deploying the Layer7 Operator using `kubectl` commands.
+The Layer7 Operator can be deployed using [Helm](https://github.com/CAAPIM/layer7-operator/tree/main/charts/layer7-operator), [Operator Hub](https://operatorhub.io/operator/layer7-operator) and [Openshift](https://www.redhat.com/en/technologies/cloud-computing/openshift) though this getting started guide demonstrates deploying the Layer7 Operator using `kubectl` commands.
 
 The following commands will deploy the Operator with all of it's required resources. _**Choose either a cluster deployment or a namespaced deployment, not both.**_
 
@@ -320,7 +320,10 @@ kubectl delete -f ./mygateway.yaml
 ```
 kubectl delete -f ./myrepository.yaml
 ```
-
+* Remove Gateway License
+```
+kubectl delete secret gateway-license
+```
 * Remove Operator
 <details>
   <summary><B>Namespaced Deployment</B></summary>
