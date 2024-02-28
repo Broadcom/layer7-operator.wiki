@@ -36,6 +36,8 @@ The following commands will deploy the Operator with all of it's required resour
 
 With a cluster deployment, the Operator will monitor all namespaces for Layer7 custom resources by default, though this can be configured. With a namespaced deployment, the Operator will only monitor the namespace it's deployed to for Layer7 customer resources. _**In most cases, a cluster deployment is recommended.**_ Cluster deployments include validating and mutating webhooks that can automatically reject invalid configurations and handle Gateway and Repository Custom Resources across upgrades which may include API changes. Cluster deployments are also only deployed once and are therefore simpler to upgrade.
 
+_**Again, in most cases, a cluster deployment is recommended. However, in some cases, a namespaced deployment may be appropriate. Those cases include when multiple people are following this getting started guide in a shared cluster at the same time. Namespaced deployments will help avoid collisions between those people.**_
+
 <details>
   <summary><B>Cluster Deployment</B></summary>
 
@@ -80,6 +82,17 @@ With a cluster deployment, the Operator will monitor all namespaces for Layer7 c
 <details>
   <summary><B>Namespaced Deployment</B></summary>
 
+  If you don't already have a namespace to deploy to, then create one:
+  ```
+  kubectl create namespace <namespace_name>
+  ```
+
+  Set your kubectl context to the namespace that you want to deploy to:
+  ```
+  kubectl config set-context --current --namespace=<namespace_name>
+  ```
+
+  #### Deploy the Layer7 Operator
   ```
   kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/bundle.yaml
   ```
@@ -348,6 +361,13 @@ kubectl delete secret gateway-license
 * Remove Operator
 <details>
   <summary><B>Namespaced Deployment</B></summary>
+
+  If you created a namespace that you no longer need:
+  ```
+  kubectl delete namespace <namespace_name>
+  ```
+
+  _**If you are sharing your cluster with other people going through this getting started guide at the same time, then stop here. The following command to uninstall the Layer7 Operator will also remove the cluster wide custom resource definitions being used by those people. Those can be removed by having the last person to complete this getting started guide execute the following command.**_
 
   ```
   kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.5/bundle.yaml
