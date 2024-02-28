@@ -6,7 +6,7 @@ If you do not have a Kubernetes Cluster available you can try out the Operator w
 ## Prerequisites
 - [Kubernetes](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw-11-0/release-notes_cgw/requirements-and-compatibility.html#concept.dita_req_comp_refresh_gw10cr2_platforms)
 - Gateway v10/11.x License (can be requested via [support](https://support.broadcom.com))
-- [cert-manager](https://cert-manager.io/) if using cluster install
+- [cert-manager](https://cert-manager.io/) (if doing a cluster deployment; and optionally installed as part of the cluster deployment steps in this guide if not already available in the cluster)
 
 ## Compatibility Matrix
 The Layer7 Operator graphman client is strongly typed, meaning changes to the Graphman Schema can cause breaking changes between versions of the Operator/Gateways.
