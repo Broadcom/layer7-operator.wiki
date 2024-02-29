@@ -215,7 +215,7 @@ Create a Kubernetes Secret with your Gateway license
 _**NOTE: Replace the example license file path below with your path to a valid XML formatted license file for your gateway version.**_
 
 ```
-kubectl create secret generic gateway-license --from-file=./path/to/license.xml
+kubectl create secret generic gateway-license --from-file=license.xml=./path/to/license.xml
 ```
 
 The following Gateway definition is very basic, with a single repository reference. Repository references can also contain encrypted values, checkout the [API reference](https://github.com/CAAPIM/layer7-operator/blob/main/docs/gateway.md#gatewayspecapprepositoryreferencesindexencryption) for more details.
