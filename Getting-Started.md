@@ -28,7 +28,7 @@ The Layer7 Operator has expert knowledge of Layer7 products, and in the preview 
 Here are the highlights of the Layer7 Operator preview release:
 
 * **Feature Parity with Gateway Helm Deployments**
-    * The Layer7 Operator supports the same deployment options for the Layer7 API Gateway as its Helm chart does, including support for [initContainers](https://github.com/CAAPIM/layer7-operator/wiki/Gateway-Custom-Resource#init-containers)but excluding sub-charts to deploy optional integrations.
+    * The Layer7 Operator supports the same deployment options for the Layer7 API Gateway as its Helm chart does, including support for [initContainers](https://github.com/CAAPIM/layer7-operator/wiki/Gateway-Custom-Resource#init-containers) but excluding sub-charts to deploy optional integrations.
 
 * **Helm Deployment for the Layer7 Operator**
     * The Layer7 Operator itself can be deployed using [Helm](https://github.com/CAAPIM/layer7-operator/tree/main/charts/layer7-operator). Then, the Layer7 Operator can deploy and manage gateways using Gateway custom resources instead of Helm.
