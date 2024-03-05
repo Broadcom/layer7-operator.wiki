@@ -476,7 +476,7 @@ kubectl delete secret gateway-license
 Now that you have gone through the getting started exercise yourself, share your experience with others by sharing a link to this [getting started recording](https://www.youtube.com/watch?v=Mrl1cK0AShw)!
 
 ### Have Fun!
-Learn more about [Graphman](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/11-0/apis-and-toolkits/graphman-management-api.html) and the [graphman-client](https://github.com/Layer7-Community/graphman-client). Then try using both to export Layer7 API Gateway configuration to a Graphman bundle, explode the Graphman bundle to a folder, add the contents of the folder to a new GitHub repository that you create, create a new repository custom resource and add update your gateway custom resource to reference the repository. Then make changes to the gateway configuration in the GitHub repository to see those changes dynamically applied to your gateway by the Layer7 Operator.
+Learn more about [Graphman](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/11-0/apis-and-toolkits/graphman-management-api.html) and the [graphman-client](https://github.com/Layer7-Community/graphman-client). Then try using both to export Layer7 API Gateway configuration to a Graphman bundle, explode the Graphman bundle to a folder, add the contents of the folder to a new GitHub repository that you create, create a new repository custom resource and update your gateway custom resource to reference the repository. Then make changes to the gateway configuration in the GitHub repository to see those changes dynamically applied to your gateway by the Layer7 Operator.
 
 [Back to Home](./Home.md)
 
