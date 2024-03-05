@@ -1,5 +1,3 @@
-# Getting Started
-
 ## Index
 * [Overview](#overview)
 * [Prerequisites](#prerequisites)
