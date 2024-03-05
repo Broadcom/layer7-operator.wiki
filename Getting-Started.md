@@ -1,22 +1,9 @@
 # Getting Started
-This getting started guide assumes you already have a Kubernetes Cluster up and running.
 
-If you do not have a Kubernetes Cluster available you can try out the Operator with Kind (Kubernetes in Docker). Check out [this guide](./Using-Kind) to get set up.
-
-## Prerequisites
-- [Kubernetes](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw-11-0/release-notes_cgw/requirements-and-compatibility.html#concept.dita_req_comp_refresh_gw10cr2_platforms)
-- Gateway v10/11.x License (can be requested via [support](https://support.broadcom.com))
-- [cert-manager](https://cert-manager.io/) (if doing a cluster deployment; and optionally installed as part of the cluster deployment steps in this guide if not already available in the cluster)
-
-## Compatibility Matrix
-The Layer7 Operator graphman client is strongly typed, meaning changes to the Graphman Schema can cause breaking changes between versions of the Operator/Gateways.
-
-| Operator Version    | Gateway Versions
-| ------------------- | ---------------------------------------------
-| `v1.0.5`            | `10.1.00_CR4, 11.0.00_CR2`
-| `v1.0.4`            | `10.1.00_CR3, 11.0.00_CR1`
-
-Index
+## Index
+* [Overview](#overview)
+* [Prerequisites](#prerequisites)
+* [Compatibility Matrix](#compatibility-matrix)
 * [Deploy the Layer7 Operator](#deploy-the-layer7-operator)
     * [View the Layer7 Operator logs](#view-the-layer7-operator-logs)
 * [Create a Repository](#create-a-repository)
@@ -27,10 +14,61 @@ Index
     * [Connect with Policy Manager](#connect-with-policy-manager)
     * [Call an API](#call-an-api)
 * [Uninstall](#uninstall)
-* [Share Your Experience](#share-your-experience)
+* [Next Steps](#next-steps)
+
+## Overview
+The Layer7 Operator completely transforms the deployment, configuration and management of Layer7 API Security in Kubernetes. It helps customers unlock the many benefits of cloud native deployments and upgrades, including greater agility, availability and scalability; faster times to market; and reduced costs.
+
+Kubernetes operators automate tasks traditionally performed by a human operator of an application. Kubernetes operators should have the same level of deployment, behavior and troubleshooting expertise as a human operator when automating those tasks.
+
+Kubernetes [operators](https://kubernetes.io/docs/concepts/extend-kubernetes/operator/) are Kubernetes extensions created using the [Operator SDK](https://github.com/operator-framework/operator-sdk). They make use of custom resources to manage applications and their components adhering to the Kubernetes principle of control loops. A control loop constantly observes the desired state of resources, analyzes the actual state of those resources, and executes actions to synchronize the current state with the desired state as necessary.
+
+The Layer7 Operator has expert knowledge of Layer7 products, and in the preview release, it makes use of [gateway](https://github.com/CAAPIM/layer7-operator/wiki/Gateway-Custom-Resource) and [repository](https://github.com/CAAPIM/layer7-operator/wiki/Repository-Custom-Resource) custom resources to automate the deployment, configuration and management of Layer7 API Gateways using static or dynamic config-as-code in the form of [Graphman](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/11-0/apis-and-toolkits/graphman-management-api.html) bundles from different sources of truth including git repositories or artifact repositories (or optionally backed by a MySQL database).
+
+Here are the highlights of the Layer7 Operator preview release:
+
+* **Feature Parity with Gateway Helm Deployments**
+    * The Layer7 Operator supports the same deployment options for the Layer7 API Gateway as its Helm chart does, including support for [initContainers](https://github.com/CAAPIM/layer7-operator/wiki/Gateway-Custom-Resource#init-containers)but excluding sub-charts to deploy optional integrations.
+
+* **Helm Deployment for the Layer7 Operator**
+    * The Layer7 Operator itself can be deployed using [Helm](https://github.com/CAAPIM/layer7-operator/tree/main/charts/layer7-operator). Then, the Layer7 Operator can deploy and manage gateways using Gateway custom resources instead of Helm.
+
+* **Operator Hub Deployment for the Layer7 Operator**
+    * The Layer7 Operator can also be installed from [Operator Hub](https://operatorhub.io/operator/layer7-operator) using the [Operator Lifecycle Manager](https://olm.operatorframework.io/) with specific support for [Openshift](https://docs.openshift.com/container-platform/4.15/operators/understanding/olm-understanding-operatorhub.html).
+
+* **Graphman Integration**
+    * The Layer7 Operator itself uses [Graphman](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/11-0/apis-and-toolkits/graphman-management-api.html) to dynamically apply configuration to managed gateways.
+
+* **Static and Dynamic Config as Code for Ephemeral Gateways**
+    * The Layer7 Operator automates the configuration of [ephemeral container gateways](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw-11-0/install-configure-upgrade/deploying-the-gateway-in-ephemeral-mode.html) by applying Graphman bundles statically on gateway startup or dynamically to running gateways without having to restart them.
+
+* **Git and Artifact Repository Config Sources of Truth**
+    * The Layer7 Operator can monitor git and artifact repositories for changes to exploded or imploded Graphman bundle content, and pull and cache those changes to efficiently and automatically apply them to managed gateways.
+
+* **External Secrets Management**
+    * The Layer7 Operator can synchronize external secrets via the Kubernetes [External Secrets Operator](https://external-secrets.io/latest/) with Layer7 API Gateway stored passwords.
+
+## Prerequisites
+* [Kubernetes](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw-11-0/release-notes_cgw/requirements-and-compatibility.html#concept.dita_req_comp_refresh_gw10cr2_platforms)
+    * This getting started guide assumes you already have a Kubernetes Cluster up and running. If you do not have a Kubernetes Cluster available you can try out the Layer7 Operator with Kind (Kubernetes in Docker). Check out [this guide](./Using-Kind) to get set up.
+* [kubectl](https://kubernetes.io/docs/tasks/tools/)
+* [cert-manager](https://cert-manager.io/)
+    * Only required for the cluster deployment option, and optionally installed as part of the cluster deployment steps in this guide if not already available in the cluster
+* Layer7 API Gateway License (for version deployed)
+    * Can be requested via [support](https://support.broadcom.com)
+* Layer7 Policy Manager (for version deployed; and optional)
+    * Can be downloaded from [support](https://support.broadcom.com)
+
+## Compatibility Matrix
+The Layer7 Operator graphman client is strongly typed, meaning changes to the Graphman Schema can cause breaking changes between versions of the Operator/Gateways.
+
+| Operator Version    | Gateway Versions
+| ------------------- | ---------------------------------------------
+| `v1.0.5`            | `10.1.00_CR4, 11.0.00_CR2`
+| `v1.0.4`            | `10.1.00_CR3, 11.0.00_CR1`
 
 ## Deploy the Layer7 Operator
-The Layer7 Operator can be deployed using [Helm](https://github.com/CAAPIM/layer7-operator/tree/main/charts/layer7-operator), [Operator Hub](https://operatorhub.io/operator/layer7-operator) and [Openshift](https://www.redhat.com/en/technologies/cloud-computing/openshift) though this getting started guide demonstrates deploying the Layer7 Operator using `kubectl` commands.
+The Layer7 Operator can be deployed using [Helm](https://github.com/CAAPIM/layer7-operator/tree/main/charts/layer7-operator), [Operator Hub](https://operatorhub.io/operator/layer7-operator) and [Openshift](https://docs.openshift.com/container-platform/4.15/operators/understanding/olm-understanding-operatorhub.html) though this getting started guide demonstrates deploying the Layer7 Operator using `kubectl` commands.
 
 The following commands will deploy the Operator with all of it's required resources. _**Choose either a cluster deployment or a namespaced deployment, not both.**_
 
@@ -432,9 +470,13 @@ kubectl delete secret gateway-license
   ```
 </details>
 
-## Share Your Experience
+## Next Steps
+
+### Share Your Experience
 Now that you have gone through the getting started exercise yourself, share your experience with others by sharing a link to this [getting started recording](https://www.youtube.com/watch?v=Mrl1cK0AShw)!
 
+### Have Fun!
+Learn more about [Graphman](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/11-0/apis-and-toolkits/graphman-management-api.html) and the [graphman-client](https://github.com/Layer7-Community/graphman-client). Then try using both to export Layer7 API Gateway configuration to a Graphman bundle, explode the Graphman bundle to a folder, add the contents of the folder to a new GitHub repository that you create, create a new repository custom resource and add update your gateway custom resource to reference the repository. Then make changes to the gateway configuration in the GitHub repository to see those changes dynamically applied to your gateway by the Layer7 Operator.
 
 [Back to Home](./Home.md)
 
