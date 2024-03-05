@@ -432,11 +432,11 @@ Run the following commands to remove all of the components that you installed du
 
 * Remove Gateway
 ```
-kubectl delete -f .mygateway.yaml
+kubectl delete -f mygateway.yaml
 ```
 * Remove Repository
 ```
-kubectl delete -f .myrepository.yaml
+kubectl delete -f myrepository.yaml
 ```
 * Remove Gateway License
 ```
