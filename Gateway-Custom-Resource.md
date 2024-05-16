@@ -223,13 +223,6 @@ spec:
         initContainerSecurityContext: {}
 ```
 
-#### Note
-The Gateway GraphQL management API (Graphman) is being actively developed
-- In the ***short term*** there is a higher possibility that breaking changes to the Operator integration will be introduced.
-    - medium to long term, this will fall away as Graphman undergoes fewer schema changes
-
-Check out the compatibility matrix [here](ADD-COMPAT-MATRIX) to make sure that the version of the Operator and Gateway are supported
-
 [Back to Index](#management-configuration)
 
 ### Restman Configuration
