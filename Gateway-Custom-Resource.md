@@ -908,19 +908,11 @@ metadata:
   name: ssg
 spec:
   app:
-    externalSecrets:
-      - name: mysupersecrets
+    externalKeys:
+      - name: brcmlabs
+        alias: brcmlabs
+        keyUsageType: SSL
         enabled: true
-        description: top secret
-        variableReferencable: true
-        encryption:
-          passphrase: 7layer
-          existingSecret: ""
-          key: ""
-      - name: private-key-secret
-        enabled: true
-        description: a private key
-        variableReferencable: false
 ```
 
 [Back to Index](#index)
