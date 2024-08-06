@@ -467,7 +467,7 @@ The harden flag will do the following if you do not wish to manually configure p
 - 8443 (HTTPS) - Remove Management Features (no Policy Manager Access) - Enables TLSv1.2,TLS1.3 only - Disables insecure Cipher Suites
 - 9443 (HTTPS) - Enables TLSv1.2,TLS1.3 only - Disables insecure Cipher Suites
 
-<b>Note: Gateway v11.1.1 onwards </b>The new refreshOnKeyChanges advanced property will automatically get added to 8443 and 9443 when listenPorts.harden is true. This facilitates automatically refreshing the listen port when the referenced private key changes. If you have listenPorts.custom.enabled and wish to add this to your configuration it can be done by configuring properties in one or more ports. The example below has this configured for port 8443.
+<b>Note: Gateway v11.1.1 onwards </b>The new refreshOnKeyChanges advanced property will automatically get added to 8443 and 9443 when listenPorts.harden is true. This facilitates automatically refreshing the listen port when the referenced private key changes. If you have listenPorts.custom.enabled and wish to add this to your configuration it can be done by configuring properties in one or more ports. The example below has this configured for port 8443. This is a [preview feature](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/11-1/release-notes/new-features-and-enhancements.html#concept.dita_newfeatures_refresh_gw10cr2_nonga_111-1)
 
 <b>Note: This new feature also includes refreshing the key used in the route via https(s) assertion</b> you will need to add the following global configuration to [system.properties](#system-properties) to enable this
 ```
