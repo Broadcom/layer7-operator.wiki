@@ -50,6 +50,7 @@ This section is complimentary to the API Docs above providing a comprehensive vi
 * [Third Party Integrations](#third-party-integrations)
   * [Hazelcast](#hazelcast)
   * [Redis](#redis)
+  * [Shared State Preview Features](#shared-state-preview-features)
   * [MySQL](#mysql)
 
 
@@ -78,6 +79,8 @@ A Gateway license corresponding to the major version of the Gateway that you're 
 
 #### Using [Kustomize](https://kustomize.io/) is a better option for idempotence. It will also make creating a CI/CD deployment pipeline significantly easier.
 Kustomize is [built directly](https://kubernetes.io/docs/tasks/manage-kubernetes-objects/kustomization/) into kubectl. Kustomize is used throughout the examples in the Layer7 Operator, you can find a kustomization.yaml [here](https://github.com/CAAPIM/layer7-operator/blob/main/example/base/kustomization.yaml).
+
+<b>Update:</b> Gateway v11.1.1 now supports a file mount for Gateway Configuration. This uses node.properties, the same mechanism available on the Appliance/Software Gateway. Read more [here](#admin-user-credentials)
 
 [Back to Index](#index)
 
@@ -109,7 +112,7 @@ spec:
         enabled: false
       graphman:
         enabled: true
-        initContainerImage: docker.io/layer7api/graphman-static-init:1.0.1
+        initContainerImage: docker.io/caapim/graphman-static-init:1.0.2
       cluster:
         hostname: gateway.brcmlabs.com
       database:
@@ -119,6 +122,7 @@ spec:
 
 The following management topics are expanded in more detail below
 * [Admin User Credentials](#admin-user-credentials)
+* [Diskless Configuration](#diskless-configuration)
 * [Cluster Configuration](#cluster-configuration)
 * [Database Configuration](#database-configuration)
 * [Graphman Configuration](#graphman-configuration)
@@ -128,7 +132,7 @@ The following management topics are expanded in more detail below
 [Back to Index](#index)
 
 ### Admin User Credentials
-We strongly recommend creating a Kubernetes Secret with your Gateway Credentials.
+We strongly recommend creating a Kubernetes Secret with your Gateway Credentials. The default uses the following key/value pairs.
 
 It should contain the following, this takes precendence over any other usernames/passwords specified in the management section
 - SSG_ADMIN_USERNAME
@@ -149,7 +153,82 @@ spec:
     management:
       secretName: gateway-secret
 ```
+
 The [example gateways here](https://github.com/CAAPIM/layer7-operator/tree/main/example/gateway) have more context on hardcoding plaintext credentials for development purposes.
+
+[Back to Index](#management-configuration)
+
+### Diskless Configuration
+Refer to [TechDocs](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw11-1/install-configure-upgrade/configuring-the-container-gateway/environment-variables-for-the-container-gateway.html) for more info. Running without Diskless config is supported from Gateway v11.1.1 onwards.
+
+**DISKLESS_CONFIG** is a new environment variable that was introduced in Gateway v11.1.1, that allows switching between configuration sources.
+
+This is exposed in the Gateway Custom Resource via spec.app.management.disklessConfig
+- **disklessConfig.disabled: false** is the default
+  - Default, No changes.
+
+```
+apiVersion: security.brcmlabs.com/v1
+kind: Gateway
+metadata:
+  name: ssg
+spec:
+  app:
+    management:
+      secretName: gateway-secret
+      disklessConfig:
+        disabled: false
+        csi: {}
+
+```
+
+- **disklessConfig.disabled: true**
+  - The Gateway will be read its configuration from node.properties which is mounted to the container gateway.
+    - This facilitates the use of the [secret store csi driver](https://secrets-store-csi-driver.sigs.k8s.io/) to mount configuration.
+    - Creates a secret with node.properties by default
+      - We **strongly recommend** you create your own node.properties file and make use of disklessConfig.existingSecret configuration.
+```
+apiVersion: security.brcmlabs.com/v1
+kind: Gateway
+metadata:
+  name: ssg
+spec:
+  app:
+    management:
+      secretName: gateway-secret
+      disklessConfig:
+        disabled: true
+        csi: {}
+
+```
+
+#### Creating a node.properties file
+See [Techdocs](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw11-1/install-configure-upgrade/enable-ssl-connections-for-mysql.html) for more info on setting l7.mysql.connection.url. JDBC URLs like the value provided in database.jdbcUrl can be used as the value of l7.mysql.connection.url in node.properties. 
+
+##### Gateway running in Ephemeral Mode (no external MySQL)
+- To run the Gateway in Ephemeral mode, ***node.db.type=derby*** needs to be added to node.properties
+
+Example: node.properties with Derby configuration
+```
+node.cluster.pass=7layer
+admin.user=admin
+admin.pass=7layer
+node.db.type=derby
+node.db.config.main.user=gateway
+```
+
+##### Using an External MySQL Database
+- Make sure the database configuration matches what is in node.properties
+
+Example: node.properties with MySQL database configuration
+```
+node.cluster.pass=7layer
+admin.user=admin
+admin.pass=7layer
+node.db.config.main.user=gateway
+node.db.config.main.pass=7layer
+l7.mysql.connection.url=jdbc:mysql://myprimaryserver:3306,mysecondaryserver:3306/ssg?failOverReadOnly=false&useSSL=true&requireSSL=true 
+```
 
 [Back to Index](#management-configuration)
 
@@ -180,6 +259,12 @@ The Layer7 Operator was designed for the Gateway running in Ephemeral mode.
 - Making the move to Ephemeral will give you the best value out of using the Layer7 Operator.
 - Requires familiarity with [Graphman](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw-11-0/graphman-management-api.html) and the [Graphman Client](https://github.com/Layer7-Community/graphman-client)
     - We provide [three example repositories](https://github.com/CAAPIM/layer7-operator/tree/main/example/basic#create-repositories) that you can use as a reference point.
+- Gateway v11.1.1 introduces a new variable called liquibaseLogLevel this defaults to "off". The following values are valid
+    - "off"
+    - "fine"
+    - "info"
+    - "warning"
+    - "severe"
 
 Config - Read more [here](https://github.com/CAAPIM/layer7-operator/blob/main/docs/gateway.md#gatewayspecappmanagement)
 ```
@@ -194,6 +279,7 @@ spec:
       secretName: gateway-secret
       database:
         enabled: false # this runs the gateway in dbbacked/ephemeral mode
+        liquibaseLogLevel: "off"
       #  jdbcUrl: "jdbc:mysql://mysqlserver:3306/ssg"
       #  username: "gateway"
       #  password: "ACm8BDr3Rfk2Flx9V"
@@ -218,7 +304,7 @@ spec:
       graphman:
         enabled: true
         dynamicSyncPort: 9443
-        initContainerImage: docker.io/layer7api/graphman-static-init:1.0.1
+        initContainerImage: docker.io/caapim/graphman-static-init:1.0.2
         initContainerImagePullPolicy: IfNotPresent
         initContainerSecurityContext: {}
 ```
@@ -381,6 +467,13 @@ The harden flag will do the following if you do not wish to manually configure p
 - 8443 (HTTPS) - Remove Management Features (no Policy Manager Access) - Enables TLSv1.2,TLS1.3 only - Disables insecure Cipher Suites
 - 9443 (HTTPS) - Enables TLSv1.2,TLS1.3 only - Disables insecure Cipher Suites
 
+<b>Note: Gateway v11.1.1 onwards </b>The new refreshOnKeyChanges advanced property will automatically get added to 8443 and 9443 when listenPorts.harden is true. This facilitates automatically refreshing the listen port when the referenced private key changes. If you have listenPorts.custom.enabled and wish to add this to your configuration it can be done by configuring properties in one or more ports. The example below has this configured for port 8443.
+
+<b>Note: This new feature also includes refreshing the key used in the route via https(s) assertion</b> you will need to add the following global configuration to [system.properties](#system-properties) to enable this
+```
+com.l7tech.server.policy.assertion.ServerHttpRoutingAssertion.refreshOnKeyChanges=true
+```
+
 Config - Read more [here](https://github.com/CAAPIM/layer7-operator/blob/main/docs/gateway.md#gatewayspecapplistenports)
 ```
 apiVersion: security.brcmlabs.com/v1
@@ -406,6 +499,8 @@ spec:
         properties:
         - name: server
           value: A
+        - name: refreshOnKeyChanges
+          values: true
         tls:
           enabled: true
           #privateKey: 00000000000000000000000000000002:ssl
@@ -447,6 +542,8 @@ spec:
         properties: []
         # - name: server
         #   value: B
+        # - name: refreshOnKeyChanges
+        #   values: true
         tls:
           enabled: true
         # privateKey: 00000000000000000000000000000002:ssl
@@ -556,9 +653,9 @@ spec:
 Additional Java Args to pass to the container gateway.
 
 ### Note
-The JVM Heap size can be automatically calculated. This requires that resources requests and limits are set, if they are not set the default value of 2g will be used.
+The JVM Heap size can be automatically calculated. This requires that resources requests and limits are set, if they are not set the default value of 2g will be used. As of Gateway v11.1.1 Java min and max heap size can be set, see below for more details.
 
-The default is 50%, this should be set no higher than 75%
+The default is 75%, this should be set no lower than 50%
 
 Config - Read more [here](https://github.com/CAAPIM/layer7-operator/blob/main/docs/gateway.md#gatewayspecappjava)
 ```
@@ -571,8 +668,12 @@ spec:
     java:
       jvmHeap:
         calculate: true
-        percentage: 50
-        default: 2g
+      # percentage: 75
+        minPercentage: 25
+        maxPercentage: 75
+      # default: 2g
+        minDefault: 1g
+        maxDefault: 3g
       extraArgs:
       - -Dcom.l7tech.bootstrap.autoTrustSslKey=trustAnchor,TrustedFor.SSL,TrustedFor.SAML_ISSUER
       - -Dcom.l7tech.server.audit.message.saveToInternal=false
@@ -607,7 +708,7 @@ spec:
         com.l7tech.server.extension.sharedClusterInfoProvider=ssgdb
         # By default, FIPS module will block an RSA modulus from being used for encryption if it has been used for
         # signing, or visa-versa. Set true to disable this default behaviour and remain backwards compatible.
-        com.safelogic.cryptocomply.rsa.allow_multi_use=true
+        om.l7tech.org.bouncycastle.rsa.allow_multi_use=true
         # Specifies the type of Trust Store (JKS/PKCS12) provided by AdoptOpenJDK that is used by Gateway.
         # Must be set correctly when Gateway is running in FIPS mode. If not specified it will default to PKCS12.
         javax.net.ssl.trustStoreType=jks
@@ -898,7 +999,7 @@ spec:
 [Back to Index](#index)
 
 ## External Keys
-External Keys reference existing TLS Secrets in Kubernetes, the Layer7 Operator will attempt to convert this secret to a Graphman bundle that can be applied dynamically keeping any referenced keys up-to-date. You can bring in external secrets using tools like cert-manager. This functionality is currently experimental and carries no support.
+External Keys reference existing TLS Secrets in Kubernetes, the Layer7 Operator will attempt to convert this secret to a Graphman bundle that can be applied dynamically keeping any referenced keys up-to-date. You can bring in external secrets using tools like cert-manager. This functionality is currently experimental and carries no support. Please see [Gateway Application Ports](#gateway-application-ports) for more details on how to use these keys on designated listenPorts
 
 Config - Read more [here](https://github.com/CAAPIM/layer7-operator/blob/main/docs/gateway.md#gatewayspecappexternalkeysindex)
 ```
@@ -919,7 +1020,6 @@ spec:
 
 ## Singleton Extraction
 Singleton Extraction works with the Gateway in Ephemeral mode. this enables scheduled tasks that are set to execute on a single node and jms destinations that are outbound to be applied to one ephemeral gateway only. This works inconjunction with repository references and only supports dynamic repository references.
-
 
 ```
 apiVersion: security.brcmlabs.com/v1
@@ -1376,14 +1476,14 @@ spec:
   app:
     containerSecurityContext:
       runAsNonRoot: true
-      runAsUser: 1000669998
+      runAsUser: 1001
       capabilities:
         drop:
         - ALL
       allowPrivilegeEscalation: false
     podSecurityContext:
-      runAsUser: 1000669998
-      runAsGroup: 1000669998
+      runAsUser: 1001
+      runAsGroup: 1001
 ```
 
 [Back to Index](#index)
@@ -1412,10 +1512,9 @@ spec:
 [Back to Index](#index)
 
 ## Redis
-This configuration enables integration with Redis Standalone or Sentinel. Standalone mode is for development purposes only and does not support SSL/TLS or Authentication.
+This configuration enables integration with Redis Standalone or Sentinel. This is a [preview feature](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw11-1/install-configure-upgrade/connect-to-an-external-redis-datastore.html) on the Layer7 API Gateway.
 
 Config - Read more [here](https://github.com/CAAPIM/layer7-operator/blob/feature_updates/docs/gateway.md#gatewayspecappredis)
-
 ```
 apiVersion: security.brcmlabs.com/v1
 kind: Gateway
@@ -1424,54 +1523,93 @@ metadata:
 spec:
   app:
     redis:
-      enabled: true
-      type: standalone
-      standalone:
-        hostname: 192.168.1.10
-        port: 30036
-      # auth:
-      #   enabled: false
-      #   username: redis-user
-      #   passwordPlaintext: redis-pass
-      #   passwordEncoded: encoded-redis-pass
-      # tls:
-      #   enabled: false
-      #   verifyPeer: true
-      #   crt: |+
-      #     -----BEGIN CERTIFICATE-----
-      #     MIIEPzCCAyegAwIBAgIQeU+e4GXMcNWtPvtYtGsxejANBgkqhkiG9w0BAQsFADAT
-      #     MREwDwYDVQQDEwhyZWRpcy1jYTAeFw0yMzEyMDgxNzA0MjRaFw0yNDEyMDcxNzA0
-      #     MjRaMBkxFzAVBgNVBAMTDnNlbnRpbmVsLXJlZGlzMIIBIjANBgkqhkiG9w0BAQEF
-      #     AAOCAQ8AMIIBCgKCAQEAsWKC5hOfxscAxaqnkz/u4zCImNNhxrBn6mJUIsDQk+0r
-      #     FZ46ACK1ViYCwezV/6rKOGm4zQYorTn/lUGXWX23cc4YbKHFPneLPW7ZSCHd65/V
-      #     TUPIpxGiwbzrWMq7RWGMPrXlxISIqQsHYH+1To5PvWUn0CQUpcOWTv7NpYql7ugy
-      #     GrO77y2PLa0KXsJ/Z2q6VSAoBV51nGmVMOhp0dWuKmHJKYZ4R6Xkj19FrtusZFDh
-      #     02mLWIwgZlnAU1egy7LXdkWhkrD1QoVQoY+OvEVzyeAmOz1mxzuwnGlE5LE5B/xa
-      #     dhL8wGwRNOxizOrKD46UQN1gOPf3qt4Qt4qAOIUcOwIDAQABo4IBhzCCAYMwDgYD
-      #     VR0PAQH/BAQDAgWgMB0GA1UdJQQWMBQGCCsGAQUFBwMBBggrBgEFBQcDAjAMBgNV
-      #     HRMBAf8EAjAAMB8GA1UdIwQYMBaAFPyHIhBglky8kYnBsdPBhb81SrnFMIIBIQYD
-      #     VR0RBIIBGDCCARSCKCouc2VudGluZWwtcmVkaXMucmVkaXMuc3ZjLmNsdXN0ZXIu
-      #     bG9jYWyCLXNlbnRpbmVsLXJlZGlzLW1hc3Rlci5yZWRpcy5zdmMuY2x1c3Rlci5s
-      #     b2NhbIIvKi5zZW50aW5lbC1yZWRpcy1tYXN0ZXIucmVkaXMuc3ZjLmNsdXN0ZXIu
-      #     bG9jYWyCMSouc2VudGluZWwtcmVkaXMtaGVhZGxlc3MucmVkaXMuc3ZjLmNsdXN0
-      #     ZXIubG9jYWyCL3NlbnRpbmVsLXJlZGlzLWhlYWRsZXNzLnJlZGlzLnN2Yy5jbHVz
-      #     dGVyLmxvY2FsggkxMjcuMC4wLjGCCWxvY2FsaG9zdIIOc2VudGluZWwtcmVkaXMw
-      #     DQYJKoZIhvcNAQELBQADggEBAAyYb2dtzhJaVe3H9NaYxBne98wB+TQ0sfQ7S5xd
-      #     LOMBOYShutQ4AYTR2z/lBApuM6rGEXJH+kWheNJ3XYwfcazYdUVF4TYbvgXwlAWX
-      #     c51Bv2pvN8d3Gm/snSkEHfwXwdtPxr0JXoJ6aFpCzIpkcWYgYdGWL9C+YnYV7CSQ
-      #     diDTCBfjJUD6znxaSTHzrJSGxF10dQIZk7WckzKiCmaCKMtx9T0x2YHNQfHVIRUz
-      #     l5ANpWC8RhBaq9klUmMDn3Sk9huL+cxSnOK5wAxk8gmZxr0Xupbb6hRG6QJ+Wv4P
-      #     1C6GAAf5Obxk6iFTvVGg+dpE5XuSK132MQAVnglXQ/9iV60=
-      #     -----END CERTIFICATE-----
+      enabled: false
+    # existingSecret: ssg-shared-state-client-configuration
+    # certs:
+    # - enabled: true
+    #   secretName: redis-ssl-cert
+    #   key: redis.crt
+    # - enabled: true
+    #   secretName: ssg-shared-state-client-configuration
+    #   key: redis123-redis.crt
+      default:
+        auth:
+          enabled: true
+          username: admin
+          passwordPlaintext: password!£$^%^!!!
+        # passwordEncoded: esfksepofksepofksopef12312po3%$(%$($))
+        type: standalone
+        standalone:
+          host: 192.168.1.10
+          port: 30036
+      # type: sentinel
       # sentinel:
       #   masterSet: mymaster
       #   nodes:
-      #   - sentinel-redis-node-0.sentinel-redis-headless.redis.svc.cluster.local:26379
-      #   - sentinel-redis-node-1.sentinel-redis-headless.redis.svc.cluster.local:26379
-      #   - sentinel-redis-node-2.sentinel-redis-headless.redis.svc.cluster.local:26379
+      #   - host: 192.168.1.11
+      #     port: 26379
+      #   - host: 192.168.1.12
+      #     port: 26379
+      #   - host: 192.168.1.13
+      #     port: 26379
+        ssl:
+          enabled: true
+          existingSecretName: redis-ssl-cert
+          existingSecretKey: redis.crt
+          verifyPeer: true
+          # crt: |+
+          #   -----BEGIN CERTIFICATE-----
+          #   MIIEPzCCAyegAwIBAgIQeU+e4GXMcNWtPvtYtGsxejANBgkqhkiG9w0BAQsFADAT
+          #   MREwDwYDVQQDEwhyZWRpcy1jYTAeFw0yMzEyMDgxNzA0MjRaFw0yNDEyMDcxNzA0
+          #   MjRaMBkxFzAVBgNVBAMTDnNlbnRpbmVsLXJlZGlzMIIBIjANBgkqhkiG9w0BAQEF
+          #   AAOCAQ8AMIIBCgKCAQEAsWKC5hOfxscAxaqnkz/u4zCImNNhxrBn6mJUIsDQk+0r
+          #   FZ46ACK1ViYCwezV/6rKOGm4zQYorTn/lUGXWX23cc4YbKHFPneLPW7ZSCHd65/V
+          #   TUPIpxGiwbzrWMq7RWGMPrXlxISIqQsHYH+1To5PvWUn0CQUpcOWTv7NpYql7ugy
+          #   GrO77y2PLa0KXsJ/Z2q6VSAoBV51nGmVMOhp0dWuKmHJKYZ4R6Xkj19FrtusZFDh
+          #   02mLWIwgZlnAU1egy7LXdkWhkrD1QoVQoY+OvEVzyeAmOz1mxzuwnGlE5LE5B/xa
+          #   dhL8wGwRNOxizOrKD46UQN1gOPf3qt4Qt4qAOIUcOwIDAQABo4IBhzCCAYMwDgYD
+          #   VR0PAQH/BAQDAgWgMB0GA1UdJQQWMBQGCCsGAQUFBwMBBggrBgEFBQcDAjAMBgNV
+          #   HRMBAf8EAjAAMB8GA1UdIwQYMBaAFPyHIhBglky8kYnBsdPBhb81SrnFMIIBIQYD
+          #   VR0RBIIBGDCCARSCKCouc2VudGluZWwtcmVkaXMucmVkaXMuc3ZjLmNsdXN0ZXIu
+          #   bG9jYWyCLXNlbnRpbmVsLXJlZGlzLW1hc3Rlci5yZWRpcy5zdmMuY2x1c3Rlci5s
+          #   b2NhbIIvKi5zZW50aW5lbC1yZWRpcy1tYXN0ZXIucmVkaXMuc3ZjLmNsdXN0ZXIu
+          #   bG9jYWyCMSouc2VudGluZWwtcmVkaXMtaGVhZGxlc3MucmVkaXMuc3ZjLmNsdXN0
+          #   ZXIubG9jYWyCL3NlbnRpbmVsLXJlZGlzLWhlYWRsZXNzLnJlZGlzLnN2Yy5jbHVz
+          #   dGVyLmxvY2FsggkxMjcuMC4wLjGCCWxvY2FsaG9zdIIOc2VudGluZWwtcmVkaXMw
+          #   DQYJKoZIhvcNAQELBQADggEBAAyYb2dtzhJaVe3H9NaYxBne98wB+TQ0sfQ7S5xd
+          #   LOMBOYShutQ4AYTR2z/lBApuM6rGEXJH+kWheNJ3XYwfcazYdUVF4TYbvgXwlAWX
+          #   c51Bv2pvN8d3Gm/snSkEHfwXwdtPxr0JXoJ6aFpCzIpkcWYgYdGWL9C+YnYV7CSQ
+          #   diDTCBfjJUD6znxaSTHzrJSGxF10dQIZk7WckzKiCmaCKMtx9T0x2YHNQfHVIRUz
+          #   l5ANpWC8RhBaq9klUmMDn3Sk9huL+cxSnOK5wAxk8gmZxr0Xupbb6hRG6QJ+Wv4P
+          #   1C6GAAf5Obxk6iFTvVGg+dpE5XuSK132MQAVnglXQ/9iV60=
+          #   -----END CERTIFICATE-----
+      additionalConfigs: []
+```
+### Additional Gateway Config for Redis
+You will need to set the following [system-properties](#system-properties) to take advantage of the Redis integration
+```
+# com.l7tech.server.extension.sharedKeyValueStoreProvider=redis
+# com.l7tech.server.extension.sharedCounterProvider=redis
+# com.l7tech.server.extension.sharedRateLimiterProvider=redis
 ```
 
 [Back to Index](#index)
+
+## Shared State Preview Features
+There are two preview features that you may choose to enable with Gateway v11.1.1 onwards.
+- [Apply Distributed Rate Limit Assertion (Preview)](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw11-1/policy-assertions/assertion-palette/service-availability-assertions/apply-distributed-rate-limit-assertion.html)
+- [Key Value Storage Assertions (Preview)](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw11-1/policy-assertions/assertion-palette/service-availability-assertions/key-value-storage-assertions.html)
+
+To use the [Apply Distributed Rate Limit Assertion (Preview)](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw11-1/policy-assertions/assertion-palette/service-availability-assertions/apply-distributed-rate-limit-assertion.html), set the following in system-properties to redis or externalhazelcast
+```
+# com.l7tech.server.extension.sharedRateLimiterProvider=redis
+```
+
+To use the [Key Value Storage Assertions (Preview)](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw11-1/policy-assertions/assertion-palette/service-availability-assertions/key-value-storage-assertions.html), set sharedKeyValueStoreProvider in system-properties to redis or externalhazelcast
+```
+# com.l7tech.external.assertions.keyvaluestore.sharedKeyValueStoreProvider=redis
+# com.l7tech.external.assertions.keyvaluestore.storeIdList=GW_STORE_ID
+```
 
 ## MySQL
 The Layer7 Operator was designed with running the Gateway in Ephemeral Mode in mind, while Gateways can still be configured to use an external MySQL database, we strongly recommend considering running in Ephemeral Mode to get the full benefit of using the Layer7 Operator. See [management configuration](#management-configuration) for more details.

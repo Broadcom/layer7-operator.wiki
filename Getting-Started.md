@@ -62,6 +62,7 @@ The Layer7 Operator graphman client is strongly typed, meaning changes to the Gr
 
 | Operator Version    | Gateway Versions
 | ------------------- | ---------------------------------------------
+| `v1.0.7`            | `11.1.1`
 | `v1.0.6`            | `11.1.00`
 | `v1.0.5`            | `10.1.00_CR4, 11.0.00_CR2`
 | `v1.0.4`            | `10.1.00_CR3, 11.0.00_CR1`
@@ -107,7 +108,7 @@ _**Again, in most cases, a cluster deployment is recommended. However, in some c
 
   #### Deploy the Layer7 Operator
   ```
-  kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.6/cw-bundle.yaml
+  kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.7/cw-bundle.yaml
   ```
   
   Watch for the Layer7 Operator pod to be ready:
@@ -158,7 +159,7 @@ _**Again, in most cases, a cluster deployment is recommended. However, in some c
 
   #### Deploy the Layer7 Operator
   ```
-  kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.6/bundle.yaml
+  kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.7/bundle.yaml
   ```
 
   Watch for the Layer7 Operator pod to be ready:
@@ -309,13 +310,13 @@ kind: Gateway
 metadata:
   name: ssg
 spec:
-  version: "11.1.00"
+  version: "11.1.1"
   license:
     accept: true
     secretName: gateway-license
   app:
     replicas: 1
-    image: docker.io/caapim/gateway:11.1.00
+    image: docker.io/caapim/gateway:11.1.1
     management:
       graphman:
         enabled: true
@@ -453,14 +454,14 @@ kubectl delete secret gateway-license
   _**If you are sharing your cluster with other people going through this getting started guide at the same time, then stop here. The following command to uninstall the Layer7 Operator will also remove the cluster wide custom resource definitions being used by those people. Those can be removed by having the last person to complete this getting started guide execute the following command.**_
 
   ```
-  kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.6/bundle.yaml
+  kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.7/bundle.yaml
   ```
 </details>
 <details>
   <summary><B>Cluster Deployment</B></summary>
 
   ```
-  kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.6/cw-bundle.yaml
+  kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.0.7/cw-bundle.yaml
   ```
 
   If you deployed cert-manager
