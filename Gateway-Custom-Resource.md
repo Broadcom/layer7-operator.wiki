@@ -28,6 +28,7 @@ This section is complimentary to the API Docs above providing a comprehensive vi
   * [Repository References](#repository-references)
   * [External Secrets](#external-secrets)
   * [External Keys](#external-keys)
+  * [External Certs](#external-certs)
   * [Singleton Extraction](#redis)
   * [OAuth Toolkit](#otk-install-or-upgrade)
 * [Deployment Configuration](#deployment-configuration)
@@ -1014,6 +1015,39 @@ spec:
         alias: brcmlabs
         keyUsageType: SSL
         enabled: true
+```
+
+[Back to Index](#index)
+
+
+## External Certs
+The Layer7 Operator reconciles existing Kubernetes Secrets with the Gateway's Trusted Certificates; keys must end in .crt. If the Secret contains multiple certs, each will be loaded into the Gateway.
+
+Config - Read more [here](https://github.com/CAAPIM/layer7-operator/blob/main/docs/gateway.md#gatewayspecappexternalcertsindex)
+```
+apiVersion: security.brcmlabs.com/v1
+kind: Gateway
+metadata:
+  name: ssg
+spec:
+  app:
+    externalCerts:
+    - name: multi-cert-secret
+      enabled: true
+      trustAnchor: false
+      revocationCheckPolicyType: USE_DEFAULT
+      trustedFor:
+      - "SSL"
+      - "SIGNING_SERVER_CERTS"
+      verifyHostname: false
+    - name: single-cert-secret
+      enabled: true
+      trustAnchor: true
+      revocationCheckPolicyType: USE_DEFAULT
+      trustedFor:
+      - "SSL"
+      - "SIGNING_SERVER_CERTS"
+      verifyHostname: true
 ```
 
 [Back to Index](#index)

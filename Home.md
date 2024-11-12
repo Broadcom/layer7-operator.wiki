@@ -29,6 +29,7 @@ The Layer7 Operator graphman client is strongly typed, meaning changes to the Gr
 
 | Operator Version    | Gateway Versions
 | ------------------- | ---------------------------------------------
+| `v1.1.0`            | `11.1.1`
 | `v1.0.7`            | `11.1.1`
 | `v1.0.6`            | `11.1.00`
 | `v1.0.5`            | `10.1.00_CR4, 11.0.00_CR2`
