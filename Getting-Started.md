@@ -62,6 +62,7 @@ The Layer7 Operator graphman client is strongly typed, meaning changes to the Gr
 
 | Operator Version    | Gateway Versions
 | ------------------- | ---------------------------------------------
+| `v1.1.1`            | `11.1.1`
 | `v1.1.0`            | `11.1.1`
 | `v1.0.7`            | `11.1.1`
 | `v1.0.6`            | `11.1.00`
@@ -109,7 +110,7 @@ _**Again, in most cases, a cluster deployment is recommended. However, in some c
 
   #### Deploy the Layer7 Operator
   ```
-  kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.1.0/cw-bundle.yaml
+  kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.1.1/cw-bundle.yaml
   ```
   
   Watch for the Layer7 Operator pod to be ready:
@@ -160,7 +161,7 @@ _**Again, in most cases, a cluster deployment is recommended. However, in some c
 
   #### Deploy the Layer7 Operator
   ```
-  kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.1.0/bundle.yaml
+  kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.1.1/bundle.yaml
   ```
 
   Watch for the Layer7 Operator pod to be ready:
@@ -190,7 +191,7 @@ View the Layer7 Operator logs to see how it manages new and updated gateway and 
 
   If you deployed the Operator to watch all, multiple or a specific Namespace (cw-bundle.yaml - Cluster Deployment) you can use the following to get the Operator logs
   ```
-  kubectl logs -f -l control-plane=controller-manager -c manager -n layer7-operator-system  
+  kubectl logs -f -l app.kubernetes.io/name=layer7-operator -n layer7-operator-system  
   ```
 </details>
 
@@ -199,7 +200,7 @@ View the Layer7 Operator logs to see how it manages new and updated gateway and 
 
   If you deployed the Operator in Namespaced mode (or using bundle.yaml) you can use the following to get the Operator logs
   ```
-  kubectl logs -f -l control-plane=controller-manager -c manager
+  kubectl logs -f -l app.kubernetes.io/name=layer7-operator
   ```
 </details>
 
@@ -455,14 +456,14 @@ kubectl delete secret gateway-license
   _**If you are sharing your cluster with other people going through this getting started guide at the same time, then stop here. The following command to uninstall the Layer7 Operator will also remove the cluster wide custom resource definitions being used by those people. Those can be removed by having the last person to complete this getting started guide execute the following command.**_
 
   ```
-  kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.1.0/bundle.yaml
+  kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.1.1/bundle.yaml
   ```
 </details>
 <details>
   <summary><B>Cluster Deployment</B></summary>
 
   ```
-  kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.1.0/cw-bundle.yaml
+  kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.1.1/cw-bundle.yaml
   ```
 
   If you deployed cert-manager

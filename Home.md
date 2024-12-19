@@ -24,11 +24,21 @@ The Layer7 Operator manages the following Custom Resources
 * [L7Api (alpha)](./API-Custom-Resource)
   * Represents a Layer7 API
 
+### Upgrading to v1.1.1
+The labels for the cluster-wide deployment have been updated, you will receive an error about this when you attempt to upgrade to v1.1.1 from v1.1.0. If you are using the Operator in namespaced mode then you will not receive this error and can upgrade as normal.
+
+If you are using the Layer7 Operator for the first time, we recommend using the latest version otherwise you can either force the upgrade or delete the Operator deployment prior to upgrading.
+
+```
+kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.1.1/cw-bundle.yaml --force
+```
+
 ## Compatibility Matrix
 The Layer7 Operator graphman client is strongly typed, meaning changes to the Graphman Schema can cause breaking changes between versions of the Operator/Gateways.
 
 | Operator Version    | Gateway Versions
 | ------------------- | ---------------------------------------------
+| `v1.1.1`            | `11.1.1`
 | `v1.1.0`            | `11.1.1`
 | `v1.0.7`            | `11.1.1`
 | `v1.0.6`            | `11.1.00`
