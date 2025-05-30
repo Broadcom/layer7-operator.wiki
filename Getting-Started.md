@@ -62,6 +62,7 @@ The Layer7 Operator graphman client is strongly typed, meaning changes to the Gr
 
 | Operator Version    | Gateway Versions
 | ------------------- | ---------------------------------------------
+| `v1.2.0`            | `11.1.2`
 | `v1.1.1`            | `11.1.1`
 | `v1.1.0`            | `11.1.1`
 | `v1.0.7`            | `11.1.1`
@@ -312,13 +313,13 @@ kind: Gateway
 metadata:
   name: ssg
 spec:
-  version: "11.1.1"
+  version: "11.1.2"
   license:
     accept: true
     secretName: gateway-license
   app:
     replicas: 1
-    image: docker.io/caapim/gateway:11.1.1
+    image: docker.io/caapim/gateway:11.1.2
     management:
       graphman:
         enabled: true
