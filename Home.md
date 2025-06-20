@@ -24,13 +24,13 @@ The Layer7 Operator manages the following Custom Resources
 * [L7Api (alpha)](./API-Custom-Resource)
   * Represents a Layer7 API
 
-### Upgrading to v1.1.1
+### Upgrading to v1.1.1 and beyond
 The labels for the cluster-wide deployment have been updated, you will receive an error about this when you attempt to upgrade to v1.1.1 from v1.1.0. If you are using the Operator in namespaced mode then you will not receive this error and can upgrade as normal.
 
 If you are using the Layer7 Operator for the first time, we recommend using the latest version otherwise you can either force the upgrade or delete the Operator deployment prior to upgrading.
 
 ```
-kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.1.1/cw-bundle.yaml --force
+kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.2.0/cw-bundle.yaml --force
 ```
 
 ## Compatibility Matrix
