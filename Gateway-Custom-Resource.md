@@ -305,7 +305,7 @@ spec:
       graphman:
         enabled: true
         dynamicSyncPort: 9443
-        initContainerImage: docker.io/caapim/graphman-static-init:1.0.2
+        initContainerImage: docker.io/caapim/graphman-static-init:1.0.3
         initContainerImagePullPolicy: IfNotPresent
         initContainerSecurityContext: {}
 ```

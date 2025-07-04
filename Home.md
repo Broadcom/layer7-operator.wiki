@@ -30,7 +30,7 @@ The labels for the cluster-wide deployment have been updated, you will receive a
 If you are using the Layer7 Operator for the first time, we recommend using the latest version otherwise you can either force the upgrade or delete the Operator deployment prior to upgrading.
 
 ```
-kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.2.0/cw-bundle.yaml --force
+kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.2.1/cw-bundle.yaml --force
 ```
 
 ## Compatibility Matrix
@@ -38,6 +38,7 @@ The Layer7 Operator graphman client is strongly typed, meaning changes to the Gr
 
 | Operator Version    | Gateway Versions
 | ------------------- | ---------------------------------------------
+| `v1.2.1`            | `11.1.2`
 | `v1.2.0`            | `11.1.2`
 | `v1.1.1`            | `11.1.1`
 | `v1.1.0`            | `11.1.1`
