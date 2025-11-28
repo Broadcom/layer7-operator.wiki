@@ -1,3 +1,29 @@
+<!-- /*
+* Copyright (c) 2025 Broadcom. All rights reserved.
+* The term "Broadcom" refers to Broadcom Inc. and/or its subsidiaries.
+* All trademarks, trade names, service marks, and logos referenced
+* herein belong to their respective companies.
+*
+* This software and all information contained therein is confidential
+* and proprietary and shall not be duplicated, used, disclosed or
+* disseminated in any way except as authorized by the applicable
+* license agreement, without the express written permission of Broadcom.
+* All authorized reproductions must be marked with this language.
+*
+* EXCEPT AS SET FORTH IN THE APPLICABLE LICENSE AGREEMENT, TO THE
+* EXTENT PERMITTED BY APPLICABLE LAW OR AS AGREED BY BROADCOM IN ITS
+* APPLICABLE LICENSE AGREEMENT, BROADCOM PROVIDES THIS DOCUMENTATION
+* "AS IS" WITHOUT WARRANTY OF ANY KIND, INCLUDING WITHOUT LIMITATION,
+* ANY IMPLIED WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR
+* PURPOSE, OR. NONINFRINGEMENT. IN NO EVENT WILL BROADCOM BE LIABLE TO
+* THE END USER OR ANY THIRD PARTY FOR ANY LOSS OR DAMAGE, DIRECT OR
+* INDIRECT, FROM THE USE OF THIS DOCUMENTATION, INCLUDING WITHOUT LIMITATION,
+* LOST PROFITS, LOST INVESTMENT, BUSINESS INTERRUPTION, GOODWILL, OR
+* LOST DATA, EVEN IF BROADCOM IS EXPRESSLY ADVISED IN ADVANCE OF THE
+* POSSIBILITY OF SUCH LOSS OR DAMAGE.
+*
+* AI assistance has been used to generate some or all contents of this file. That includes, but is not limited to, new code, modifying existing code, stylistic edits.
+ */ -->
 # Gateway Custom Resource
 This section contains more contextual information about the Gateway Custom Resource.
 
@@ -15,7 +41,7 @@ This section is complimentary to the API Docs above providing a comprehensive vi
   * [Gateway Bundles](#gateway-bundles)
   * [Gateway Application Ports](#gateway-application-ports)
   * [Service Configuration](#service-configuration)
-  * [Ingress Configuration](#ingress-configuration)
+  * [Ingress Configuration](#ingressroute-configuration)
   * [Java Args](#java-args)
   * [System Properties](#system-properties)
   * [Cluster-Wide Properties](#cluster-wide-properties)
@@ -24,13 +50,17 @@ This section is complimentary to the API Docs above providing a comprehensive vi
   * [Graceful Termination](#graceful-termination)
   * [Lifecycle Hooks](#lifecycle-hooks)
   * [Kubernetes Service Account Token](#kubernetes-service-account-token)
+  * [OpenTelemetry Configuration](#opentelemetry-configuration)
 * [Automated Features](#automated-features)
   * [Repository References](#repository-references)
+  * [Repository Reference Bootstrap](#repository-reference-bootstrap)
+  * [Repository Reference Delete](#repository-reference-delete)
   * [External Secrets](#external-secrets)
   * [External Keys](#external-keys)
   * [External Certs](#external-certs)
-  * [Singleton Extraction](#redis)
-  * [OAuth Toolkit](#otk-install-or-upgrade)
+  * [Singleton Extraction](#singleton-extraction)
+  * [Portal Reference](#portal-reference)
+  * [OAuth Toolkit](#oauth-toolkit)
 * [Deployment Configuration](#deployment-configuration)
   * [Annotations](#annotations)
   * [Pod Annotations](#pod-annotations)
@@ -39,6 +69,9 @@ This section is complimentary to the API Docs above providing a comprehensive vi
   * [Service Account](#service-account)
   * [Resources](#resources)
   * [Autoscaling](#autoscaling)
+  * [Update Strategy](#update-strategy)
+  * [Restart On Config Change](#restart-on-config-change)
+  * [Termination Grace Period](#termination-grace-period)
   * [Sidecars](#sidecars)
   * [Custom Hosts](#custom-hosts)
   * [Pod Disruption Budget](#pod-disruption-budget)
@@ -305,7 +338,7 @@ spec:
       graphman:
         enabled: true
         dynamicSyncPort: 9443
-        initContainerImage: docker.io/caapim/graphman-static-init:1.0.3
+        initContainerImage: docker.io/caapim/graphman-static-init:1.0.4
         initContainerImagePullPolicy: IfNotPresent
         initContainerSecurityContext: {}
 ```
@@ -621,11 +654,11 @@ spec:
 
 [Back to Index](#index)
 
-## Ingress Configuration
-Configure an Ingress Record for your Gateway Deployment. 
+## Ingress/Route Configuration
+Configure an Ingress Record or Route for your Gateway Deployment. 
 
 ### Note
-This implicitly routes to the `https` port defined in your service configuration.
+This implicitly routes to the `https` port defined in your service configuration. It is also possible to configure a record for Policy Manager access for database backed and or otk gateways.
 
 Config - Read more [here](https://github.com/CAAPIM/layer7-operator/blob/main/docs/gateway.md#gatewayspecappingress)
 ```
@@ -637,15 +670,33 @@ spec:
   app:
     ingress:
       enabled: true
+      # type: route
+      # routes:
+      # - host: gateway.brcmlabs.com
+      # - host: gateway-otk-management.brcmlabs.com
+      #   port:
+      #     targetPort: management
       ingressClassName: nginx
       annotations:
         nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
       tls:
       - hosts: 
         - gateway.brcmlabs.com
-        secretName: default
+        - gateway-otk-management.brcmlabs.com
+        secretName: brcmlabs
       rules:
       - host: gateway.brcmlabs.com
+      - host: gateway-otk-management.brcmlabs.com
+        http:
+          paths:
+          - backend:
+              service:
+                name: management
+                port:
+                  name: management
+
+            path: /
+            pathType: Prefix
 ```
 
 [Back to Index](#index)
@@ -912,6 +963,40 @@ spec:
 
 [Back to Index](#index)
 
+## OpenTelemetry Configuration
+OpenTelemetry configuration is used when no dedicated OTel agent is present. This enriches the telemetry that the SDK is able to emit to your observability backend. 
+
+This configuration does not represent everything that you will need to configure the Gateway to emit OTel metrics and traces. Take a look at this example [here](https://github.com/CAAPIM/layer7-operator/tree/main/example/otel-lgtm) and at the official documentation [here](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw11-1/install-configure-upgrade/configuring-opentelemetry-for-the-gateway.html)
+
+Config - Read more [here](https://github.com/CAAPIM/layer7-operator/blob/main/docs/gateway.md#gatewayspecappotel)
+
+```
+apiVersion: security.brcmlabs.com/v1
+kind: Gateway
+metadata:
+  name: ssg
+spec:
+  app:
+    otel:
+      sdkOnly:
+        enabled: true
+      additionalResourceAttritbutes:
+      - name: custom.attribute
+        value: custom-value
+```
+
+### Note
+When enabled, the following variables are set in the container Gateway:
+- NODE_NAME
+- POD_NAME
+- NAMESPACE
+- CONTAINER_NAME
+- OTEL_SERVICE_NAME
+
+These are then used to set OTEL_RESOURCE_ATTRIBUTES which can be further extended with custom attributes using the additionalResourceAttritbutes field.
+
+[Back to Index](#index)
+
 # Automated Features
 There are several automations that the Layer7 Operator provides, the primary objective of these automations is to reduce the amount of time and resource required to perform day2 activities from dev to production environments. These features all rely on the Graphman Management API (GraphQL), the Operator has limited support for Restman.
 
@@ -961,6 +1046,57 @@ spec:
           key: SUBSCRIPTIONS_ENCRYPTION_PASSPHRASE
           # passphrase: 7layer
 ```
+
+[Back to Index](#index)
+
+## Repository Reference Bootstrap
+Repository Reference Bootstrap allows you to bootstrap dynamic repository references via an initContainer to avoid service unavailable errors at gateway ready. All encryption passphrases need to be equal for bootstrap to work.
+
+Config - Read more [here](https://github.com/CAAPIM/layer7-operator/blob/main/docs/gateway.md#gatewayspecapprepositoryreferencebootstrap)
+
+```
+apiVersion: security.brcmlabs.com/v1
+kind: Gateway
+metadata:
+  name: ssg
+spec:
+  app:
+    repositoryReferenceBootstrap:
+      enabled: true
+      preferGit: false
+```
+
+### Note
+- If a L7StateStore is configured the initContainer will default to retrieving configuration from redis over git if a secret is not available (i.e. the repository is greater than 1MB in size)
+- The `preferGit` configuration prioritizes git over the L7StateStore configuration to avoid excessive redis egress for large gateway deployments.
+
+[Back to Index](#index)
+
+## Repository Reference Delete
+Repository Reference Delete enables repository delete when a repositoryReference is disabled or removed. `repositoryReferenceDelete.reconcileReferences` can be used to reapply other repositories after a deletion. This avoids potential conflicts that may occur when you have overlapping entities.
+
+Config - Read more [here](https://github.com/CAAPIM/layer7-operator/blob/main/docs/gateway.md#gatewayspecapprepositoryreferencedelete)
+
+```
+apiVersion: security.brcmlabs.com/v1
+kind: Gateway
+metadata:
+  name: ssg
+spec:
+  app:
+    repositoryReferenceDelete:
+      enabled: false
+      includeEfs: false
+      reconcileReferences: false
+      reconcileDirectoryChanges: true
+```
+
+### Note
+- By default this only applies to repositories that have a statestore reference
+- `includeEfs`: We track deltas between repositories on the operators ephemeral filesystem. Setting this to true will enable delete functionality for all repositoryReferences
+  - **USE WITH CAUTION**, an operator restart removes the ephemeral filesystem with the state that is tracked there.
+  - We **DO NOT** recommend this setting for database backed gateways (use mappings instead), ephemeral gateways can be restarted to reset state. 
+- `reconcileDirectoryChanges`: When enabled, the operator will reconcile directory changes in repository references
 
 [Back to Index](#index)
 
@@ -1053,7 +1189,7 @@ spec:
 [Back to Index](#index)
 
 ## Singleton Extraction
-Singleton Extraction works with the Gateway in Ephemeral mode. this enables scheduled tasks that are set to execute on a single node and jms destinations that are outbound to be applied to one ephemeral gateway only. This works inconjunction with repository references and only supports dynamic repository references.
+Singleton Extraction works with the Gateway in Ephemeral mode. this enables scheduled tasks that are set to execute on a single node and jms destinations that are outbound to be applied to one ephemeral gateway only. This works inconjunction with repository references and supports dynamic and static repository references.
 
 ```
 apiVersion: security.brcmlabs.com/v1
@@ -1070,10 +1206,37 @@ This only works with repositoryReferences that are dynamic.
 
 [Back to Index](#index)
 
-## OAuth Toolkit
-The Layer7 Operator can deploy and manage the Layer7 OAuth Toolkit on your Gateway. This uses the same initContainer as the Gateway Helm Chart. This integration was added with the Ephemeral Gateway in mind, while external MySQL backed Gateways will work it would be better to use the Gateway Helm Chart. This functionality is currently experimental and carries no support.
+## Portal Reference
+Portal Reference is for bulk syncing of Portal APIs via initContainer (bootstrap). The Portal API lifecycle is managed by the API Controller. Disabling a portalReference will only remove the initContainer.
 
-This experimental integration covers the following install modes. There are several features that will come in subsequent releases that will make day2 activities much simpler where the OTK Gateway is fully Operator managed.
+Config - Read more [here](https://github.com/CAAPIM/layer7-operator/blob/main/docs/gateway.md#gatewayspecappportalreference)
+
+```
+apiVersion: security.brcmlabs.com/v1
+kind: Gateway
+metadata:
+  name: ssg
+spec:
+  app:
+    portalReference:
+      enabled: true
+      portalName: my-portal
+      initContainerImage: docker.io/caapim/portal-init:1.0.0
+      initContainerImagePullPolicy: IfNotPresent
+      initContainerSecurityContext: {}
+```
+
+### Note
+- The Portal Custom Resource must exist in the same namespace as the Gateway
+- This configuration bootstraps Portal APIs to the Gateway at startup
+- The Portal API Controller manages the lifecycle of Portal APIs after bootstrap
+
+[Back to Index](#index)
+
+## OAuth Toolkit
+The Layer7 Operator can deploy and manage the Layer7 OAuth Toolkit on your Gateway. This uses the same initContainer as the Gateway Helm Chart. This integration was added with the Ephemeral Gateway in mind, while external MySQL backed Gateways will work it would be better to use the Gateway Helm Chart.
+
+This integration covers the following install modes. There are several features that will come in subsequent releases that will make day2 activities much simpler where the OTK Gateway is fully Operator managed.
 
 See the Gateway examples [here](https://github.com/CAAPIM/layer7-operator/tree/main/example/gateway/otk)
 - Single
@@ -1290,6 +1453,72 @@ spec:
               value: 100
               periodSeconds: 15
 ```
+
+[Back to Index](#index)
+
+## Update Strategy
+Configure the update strategy for the Gateway Deployment.
+
+Config - Read more [here](https://github.com/CAAPIM/layer7-operator/blob/main/docs/gateway.md#gatewayspecappupdatestrategy)
+
+```
+apiVersion: security.brcmlabs.com/v1
+kind: Gateway
+metadata:
+  name: ssg
+spec:
+  app:
+    updateStrategy:
+      type: RollingUpdate
+      rollingUpdate:
+        maxSurge: 1
+        maxUnavailable: 0
+```
+
+### Note
+- `maxSurge`: The maximum number of pods that can be scheduled above the desired number of pods. Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%). Defaults to 25%.
+- `maxUnavailable`: The maximum number of pods that can be unavailable during the update. Value can be an absolute number (ex: 5) or a percentage of desired pods (ex: 10%). Defaults to 25%.
+
+[Back to Index](#index)
+
+## Restart On Config Change
+Restart the Gateway if the default configmaps are updated.
+
+Config - Read more [here](https://github.com/CAAPIM/layer7-operator/blob/main/docs/gateway.md#gatewayspecapp)
+
+```
+apiVersion: security.brcmlabs.com/v1
+kind: Gateway
+metadata:
+  name: ssg
+spec:
+  app:
+    restartOnConfigChange: true
+```
+
+### Note
+When enabled, the Gateway deployment will be rolled out automatically when system properties, cluster-wide properties, or log override properties configmaps are updated.
+
+[Back to Index](#index)
+
+## Termination Grace Period
+Time kubernetes will wait for the Gateway to shutdown before forcibly removing it.
+
+Config - Read more [here](https://github.com/CAAPIM/layer7-operator/blob/main/docs/gateway.md#gatewayspecapp)
+
+```
+apiVersion: security.brcmlabs.com/v1
+kind: Gateway
+metadata:
+  name: ssg
+spec:
+  app:
+    terminationGracePeriodSeconds: 60
+```
+
+### Note
+- This should always be higher than `preStopScript.timeoutSeconds` if graceful termination is enabled
+- Default is 30 seconds if not specified
 
 [Back to Index](#index)
 

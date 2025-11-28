@@ -62,6 +62,7 @@ The Layer7 Operator graphman client is strongly typed, meaning changes to the Gr
 
 | Operator Version    | Gateway Versions
 | ------------------- | ---------------------------------------------
+| `v1.2.2`            | `11.1.2, 11.1.3`
 | `v1.2.1`            | `11.1.2`
 | `v1.2.0`            | `11.1.2`
 | `v1.1.1`            | `11.1.1`
@@ -112,7 +113,7 @@ _**Again, in most cases, a cluster deployment is recommended. However, in some c
 
   #### Deploy the Layer7 Operator
   ```
-  kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.2.1/cw-bundle.yaml
+  kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.2.2/cw-bundle.yaml
   ```
   
   Watch for the Layer7 Operator pod to be ready:
@@ -163,7 +164,7 @@ _**Again, in most cases, a cluster deployment is recommended. However, in some c
 
   #### Deploy the Layer7 Operator
   ```
-  kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.2.1/bundle.yaml
+  kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.2.2/bundle.yaml
   ```
 
   Watch for the Layer7 Operator pod to be ready:
@@ -458,14 +459,14 @@ kubectl delete secret gateway-license
   _**If you are sharing your cluster with other people going through this getting started guide at the same time, then stop here. The following command to uninstall the Layer7 Operator will also remove the cluster wide custom resource definitions being used by those people. Those can be removed by having the last person to complete this getting started guide execute the following command.**_
 
   ```
-  kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.2.1/bundle.yaml
+  kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.2.2/bundle.yaml
   ```
 </details>
 <details>
   <summary><B>Cluster Deployment</B></summary>
 
   ```
-  kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.2.1/cw-bundle.yaml
+  kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.2.2/cw-bundle.yaml
   ```
 
   If you deployed cert-manager

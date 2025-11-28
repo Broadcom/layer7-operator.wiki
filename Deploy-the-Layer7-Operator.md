@@ -3,7 +3,7 @@ The following command will deploy the Operator with all of it's required resourc
 
 By default, the Layer7 Operator is namespaced meaning it will be deployed into your current namespace
 ```
-kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.2.1/bundle.yaml
+kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.2.2/bundle.yaml
 ```
 
 If you would like to have the Layer7 Operator watch all namespaces you will need to have cert-manager installed.
@@ -18,7 +18,7 @@ kubectl apply -f https://github.com/cert-manager/cert-manager/releases/download/
 
 Cluster Deployment
 ```
-kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.2.1/cw-bundle.yaml
+kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.2.2/cw-bundle.yaml
 ```
 
 By default all namespaces are watched, to target specific namespaces, download cw-bundle.yaml and update the following

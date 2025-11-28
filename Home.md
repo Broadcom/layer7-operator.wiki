@@ -6,10 +6,14 @@ The Layer7 Operator, built using the [Operator SDK](https://github.com/operator-
 - Gateway v10/11.x License (can be requested via [support](https://support.broadcom.com))
 - [cert-manager](https://cert-manager.io/) if using cluster install
 
+## Latest Release
+[View the latest release here](https://github.com/CAAPIM/layer7-operator/releases/latest)
+
 ## Index
 * [Getting Started](./Getting-Started)
 * [Gateway](./Gateway-Custom-Resource)
 * [Repository](./Repository-Custom-Resource)
+* [L7StateStore](./StateStore-Custom-Resource.md)
 * [L7Portal](./Portal-Custom-Resource)
 * [L7Api](./API-Custom-Resource)
 * [Additional Examples](https://github.com/CAAPIM/layer7-operator/tree/main/example)
@@ -30,7 +34,7 @@ The labels for the cluster-wide deployment have been updated, you will receive a
 If you are using the Layer7 Operator for the first time, we recommend using the latest version otherwise you can either force the upgrade or delete the Operator deployment prior to upgrading.
 
 ```
-kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.2.1/cw-bundle.yaml --force
+kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.2.2/cw-bundle.yaml --force
 ```
 
 ## Compatibility Matrix
@@ -38,6 +42,7 @@ The Layer7 Operator graphman client is strongly typed, meaning changes to the Gr
 
 | Operator Version    | Gateway Versions
 | ------------------- | ---------------------------------------------
+| `v1.2.2`            | `11.1.2, 11.1.3`
 | `v1.2.1`            | `11.1.2`
 | `v1.2.0`            | `11.1.2`
 | `v1.1.1`            | `11.1.1`
