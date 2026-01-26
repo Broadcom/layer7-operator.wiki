@@ -13,7 +13,7 @@ The Layer7 Operator, built using the [Operator SDK](https://github.com/operator-
 * [Getting Started](./Getting-Started)
 * [Gateway](./Gateway-Custom-Resource)
 * [Repository](./Repository-Custom-Resource)
-* [L7StateStore](./StateStore-Custom-Resource.md)
+* [L7StateStore](./StateStore-Custom-Resource)
 * [L7Portal](./Portal-Custom-Resource)
 * [L7Api](./API-Custom-Resource)
 * [Additional Examples](https://github.com/CAAPIM/layer7-operator/tree/main/example)
