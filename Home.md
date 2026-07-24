@@ -2,7 +2,7 @@
 The Layer7 Operator, built using the [Operator SDK](https://github.com/operator-framework/operator-sdk) covers all aspects of deploying, maintaining and upgrading Layer7 API Gateways in Kubernetes. The Layer7 Operator is exclusive to Kubernetes and utilizes the Container Gateway with specific emphasis on running in Ephemeral mode (without an external MySQL policy database).
 
 ## Prerequisites
-- [Kubernetes](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw-11-0/release-notes_cgw/requirements-and-compatibility.html#concept.dita_req_comp_refresh_gw10cr2_platforms)
+- [Kubernetes](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/ContainerGateway11-2/release-notes_cgw/requirements-and-compatibility.html#concept.dita_req_comp_refresh_gw10cr2_containerplatform)
 - Gateway v10/11.x License (can be requested via [support](https://support.broadcom.com))
 - [cert-manager](https://cert-manager.io/) if using cluster install
 
@@ -34,15 +34,18 @@ The labels for the cluster-wide deployment have been updated, you will receive a
 If you are using the Layer7 Operator for the first time, we recommend using the latest version otherwise you can either force the upgrade or delete the Operator deployment prior to upgrading.
 
 ```
-kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.2.2/cw-bundle.yaml --force
+kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.3.0/cw-bundle.yaml --force
 ```
 
 ## Compatibility Matrix
 The Layer7 Operator graphman client is strongly typed, meaning changes to the Graphman Schema can cause breaking changes between versions of the Operator/Gateways.
 
+ 
+
 | Operator Version    | Gateway Versions
 | ------------------- | ---------------------------------------------
-| `v1.2.2`            | `11.1.2, 11.1.3`
+| `v1.3.0`            | `11.2.x`
+| `v1.2.2`            | `11.1.2, 11.1.3, *11.2.x`
 | `v1.2.1`            | `11.1.2`
 | `v1.2.0`            | `11.1.2`
 | `v1.1.1`            | `11.1.1`
@@ -51,5 +54,7 @@ The Layer7 Operator graphman client is strongly typed, meaning changes to the Gr
 | `v1.0.6`            | `11.1.00`
 | `v1.0.5`            | `10.1.00_CR4, 11.0.00_CR2`
 | `v1.0.4`            | `10.1.00_CR3, 11.0.00_CR1`
+
+`*` - Partially supported
 
 The guides in this documentation assume that you have access to a Kubernetes Cluster. These [examples](https://github.com/CAAPIM/layer7-operator/tree/main/example) have a [Kind (Kubernetes in Docker)](https://kind.sigs.k8s.io/) option if you have access to a Docker Engine.

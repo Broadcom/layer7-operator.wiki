@@ -187,6 +187,22 @@ spec:
 - `stateStoreKey` specifies where the repository is stored in the state store
 - If type is statestore, this reference will read everything from the state store
 
+### Pushing a repository to a StateStore
+`stateStoreReference` can also be set on a `git` or `http` repository. In this case the repository is still synced from its `endpoint`, and the Operator **writes** the synced bundle into the referenced L7StateStore. This lets one Operator populate a state store that other clusters/environments then consume with a `type: statestore` repository (the read case shown above).
+```
+apiVersion: security.brcmlabs.com/v1
+kind: Repository
+metadata:
+  name: statestore-repository-push
+spec:
+  enabled: true
+  type: git
+  endpoint: https://github.com/Gazza7205/l7GWMyAPIs
+  branch: main
+  stateStoreReference: state-store-example
+  auth: {}
+```
+
 [Back to Index](#index)
 
 # Authentication
@@ -264,7 +280,7 @@ spec:
 - `vendor` field is optional but helps identify the Git provider (github, gitlab, bitbucket, azure)
 - `password` or `token` are both acceptable fields
 - Always prefer using `existingSecretName` over inline credentials
-- If your git provider does not have a trusted CA signed certificate you can append `-insecure` to vendor
+- If your git provider does not have a trusted CA signed certificate you can append `-insecure` to vendor (legacy git-only mechanism), or use the top-level `insecureSkipVerify` field described below.
 ```
 apiVersion: security.brcmlabs.com/v1
 kind: Repository
@@ -278,6 +294,27 @@ spec:
     type: basic
     vendor: <vendor>-insecure
     ..
+```
+
+[Back to Index](#index)
+
+## Skipping TLS Verification
+`insecureSkipVerify` is a top-level spec field that disables TLS certificate verification for **all** repository types (`http` and `git`). This is the recommended way to connect to internal repositories that use self-signed certificates.
+
+For `git` repositories it is OR-combined with the legacy `-insecure` vendor flag — if either is set, insecure mode is enabled.
+
+> ⚠️ Only set this to `true` for trusted internal repositories using self-signed certificates. It disables certificate validation and should never be used against public endpoints.
+```
+apiVersion: security.brcmlabs.com/v1
+kind: Repository
+metadata:
+  name: combined-repo
+spec:
+  enabled: true
+  endpoint: https://10.229.44.124:3001/admin/combined-repo
+  branch: main
+  type: git
+  insecureSkipVerify: true
 ```
 
 [Back to Index](#index)

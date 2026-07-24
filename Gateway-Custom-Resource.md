@@ -84,7 +84,7 @@ This section is complimentary to the API Docs above providing a comprehensive vi
 * [Third Party Integrations](#third-party-integrations)
   * [Hazelcast](#hazelcast)
   * [Redis](#redis)
-  * [Shared State Preview Features](#shared-state-preview-features)
+  * [Shared State Features](#shared-state-features)
   * [MySQL](#mysql)
 
 
@@ -193,7 +193,7 @@ The [example gateways here](https://github.com/CAAPIM/layer7-operator/tree/main/
 [Back to Index](#management-configuration)
 
 ### Diskless Configuration
-Refer to [TechDocs](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw11-1/install-configure-upgrade/configuring-the-container-gateway/environment-variables-for-the-container-gateway.html) for more info. Running without Diskless config is supported from Gateway v11.1.1 onwards.
+Refer to [TechDocs](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/ContainerGateway11-2/install-configure-upgrade/configuring-the-container-gateway/environment-variables-for-the-container-gateway.html) for more info. Running without Diskless config is supported from Gateway v11.1.1 onwards.
 
 **DISKLESS_CONFIG** is a new environment variable that was introduced in Gateway v11.1.1, that allows switching between configuration sources.
 
@@ -237,7 +237,7 @@ spec:
 ```
 
 #### Creating a node.properties file
-See [Techdocs](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw11-1/install-configure-upgrade/enable-ssl-connections-for-mysql.html) for more info on setting l7.mysql.connection.url. JDBC URLs like the value provided in database.jdbcUrl can be used as the value of l7.mysql.connection.url in node.properties. 
+See [Techdocs](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/ContainerGateway11-2/install-configure-upgrade/enable-ssl-connections-for-mysql.html) for more info on setting l7.mysql.connection.url. JDBC URLs like the value provided in database.jdbcUrl can be used as the value of l7.mysql.connection.url in node.properties. 
 
 ##### Gateway running in Ephemeral Mode (no external MySQL)
 - To run the Gateway in Ephemeral mode, ***node.db.type=derby*** needs to be added to node.properties
@@ -291,7 +291,7 @@ spec:
 The Layer7 Operator was designed for the Gateway running in Ephemeral mode.
 - All of our [examples](https://github.com/CAAPIM/layer7-operator/blob/main/example) are configured without an external MySQL database.
 - Making the move to Ephemeral will give you the best value out of using the Layer7 Operator.
-- Requires familiarity with [Graphman](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw-11-0/graphman-management-api.html) and the [Graphman Client](https://github.com/Layer7-Community/graphman-client)
+- Requires familiarity with [Graphman](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/ContainerGateway11-2/graphman-management-api.html and the [Graphman Client](https://github.com/Layer7-Community/graphman-client)
     - We provide [three example repositories](https://github.com/CAAPIM/layer7-operator/tree/main/example/basic#create-repositories) that you can use as a reference point.
 - Gateway v11.1.1 introduces a new variable called liquibaseLogLevel this defaults to "off". The following values are valid
     - "off"
@@ -317,6 +317,41 @@ spec:
       #  jdbcUrl: "jdbc:mysql://mysqlserver:3306/ssg"
       #  username: "gateway"
       #  password: "ACm8BDr3Rfk2Flx9V"
+```
+
+[Back to Index](#management-configuration)
+
+#### Database Migration Job
+For **database-backed** Gateways that are v11.2.2+ (`database.enabled: true`), the Operator can run a pre-upgrade schema migration Job before rolling out a new Gateway version. This applies Liquibase schema updates once, ahead of the Deployment update, so the Gateway pods start against an already-migrated schema.
+
+| Field | Description |
+| ----- | ----------- |
+| `enabled` | Enable the pre-upgrade migration job. |
+| `jdbcUrl` | Overrides `database.jdbcUrl` for the migration job (e.g. to bypass a proxy). Only applies in diskless mode (`disklessConfig.disabled: false`, the default). In non-diskless mode the JDBC URL is read from the mounted `node.properties` and this field has no effect. |
+| `clearLocks` | Forces release of stuck Liquibase locks before applying updates. **Use with caution** — releasing a lock while another process is updating the schema can corrupt the database. |
+| `activeDeadlineSeconds` | Max duration per pod attempt. The job may retry once (`backoffLimit=1`), so total elapsed time can be up to 2× this value. Defaults to `300` (5 minutes). |
+
+Migration progress is reported under `status.migrationStatus`.
+
+```
+apiVersion: security.brcmlabs.com/v1
+kind: Gateway
+metadata:
+  name: ssg
+spec:
+  app:
+    management:
+      secretName: gateway-secret
+      database:
+        enabled: true
+        jdbcUrl: "jdbc:mysql://mysqlserver:3306/ssg"
+        username: "gateway"
+        password: "ACm8BDr3Rfk2Flx9V"
+        migrationJob:
+          enabled: true
+          # jdbcUrl: "jdbc:mysql://mysqlserver-direct:3306/ssg"
+          clearLocks: false
+          activeDeadlineSeconds: 300
 ```
 
 [Back to Index](#management-configuration)
@@ -501,7 +536,7 @@ The harden flag will do the following if you do not wish to manually configure p
 - 8443 (HTTPS) - Remove Management Features (no Policy Manager Access) - Enables TLSv1.2,TLS1.3 only - Disables insecure Cipher Suites
 - 9443 (HTTPS) - Enables TLSv1.2,TLS1.3 only - Disables insecure Cipher Suites
 
-<b>Note: Gateway v11.1.1 onwards </b>The new refreshOnKeyChanges advanced property will automatically get added to 8443 and 9443 when listenPorts.harden is true. This facilitates automatically refreshing the listen port when the referenced private key changes. If you have listenPorts.custom.enabled and wish to add this to your configuration it can be done by configuring properties in one or more ports. The example below has this configured for port 8443. This is a [preview feature](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/11-1/release-notes/new-features-and-enhancements.html#concept.dita_newfeatures_refresh_gw10cr2_nonga_111-1)
+<b>Note: Gateway v11.1.1 onwards </b>The new refreshOnKeyChanges advanced property will automatically get added to 8443 and 9443 when listenPorts.harden is true. This facilitates automatically refreshing the listen port when the referenced private key changes. If you have listenPorts.custom.enabled and wish to add this to your configuration it can be done by configuring properties in one or more ports. The example below has this configured for port 8443.
 
 <b>Note: This new feature also includes refreshing the key used in the route via https(s) assertion</b> you will need to add the following global configuration to [system.properties](#system-properties) to enable this
 ```
@@ -655,10 +690,14 @@ spec:
 [Back to Index](#index)
 
 ## Ingress/Route Configuration
-Configure an Ingress Record or Route for your Gateway Deployment. 
+Configure an Ingress Record or an OpenShift Route for your Gateway Deployment.
 
 ### Note
 This implicitly routes to the `https` port defined in your service configuration. It is also possible to configure a record for Policy Manager access for database backed and or otk gateways.
+
+You will need an ingress controller in your cluster. The [examples](https://github.com/CAAPIM/layer7-operator/tree/main/example) use [Contour](https://projectcontour.io/), which can be installed with `make contour` (or `make contour-kind` for Kind clusters).
+
+> **Breaking change for users upgrading from v1.2.x or earlier:** the examples previously used nginx and now use **Contour**. If you were using the nginx-based configuration, replace `ingressClassName: nginx` with `ingressClassName: contour` and substitute any `nginx.ingress.kubernetes.io/*` annotations with their Contour equivalents. The Contour annotation `projectcontour.io/upstream-protocol.tls` tells Contour to speak TLS to the upstream Gateway ports (the Gateway terminates TLS itself).
 
 Config - Read more [here](https://github.com/CAAPIM/layer7-operator/blob/main/docs/gateway.md#gatewayspecappingress)
 ```
@@ -670,15 +709,9 @@ spec:
   app:
     ingress:
       enabled: true
-      # type: route
-      # routes:
-      # - host: gateway.brcmlabs.com
-      # - host: gateway-otk-management.brcmlabs.com
-      #   port:
-      #     targetPort: management
-      ingressClassName: nginx
+      ingressClassName: contour
       annotations:
-        nginx.ingress.kubernetes.io/backend-protocol: "HTTPS"
+        projectcontour.io/upstream-protocol.tls: "8443,9443"
       tls:
       - hosts: 
         - gateway.brcmlabs.com
@@ -697,6 +730,32 @@ spec:
 
             path: /
             pathType: Prefix
+```
+
+### OpenShift Routes
+On OpenShift you can create Routes instead of an Ingress by setting `ingress.type: route`. Each entry in `routes` creates a Route; add a `port` block to target a specific service port (e.g. the `management` port for Policy Manager access to database-backed or OTK gateways).
+```
+apiVersion: security.brcmlabs.com/v1
+kind: Gateway
+metadata:
+  name: ssg
+spec:
+  app:
+    ingress:
+      enabled: true
+      type: route
+      ingressClassName: contour
+      annotations: {}
+      routes:
+      - host: gateway.brcmlabs.com
+      - host: gateway-otk-management.brcmlabs.com
+        port:
+          targetPort: management
+      tls:
+      - hosts:
+        - gateway.brcmlabs.com
+        - gateway-otk-management.brcmlabs.com
+        secretName: brcmlabs
 ```
 
 [Back to Index](#index)
@@ -966,7 +1025,7 @@ spec:
 ## OpenTelemetry Configuration
 OpenTelemetry configuration is used when no dedicated OTel agent is present. This enriches the telemetry that the SDK is able to emit to your observability backend. 
 
-This configuration does not represent everything that you will need to configure the Gateway to emit OTel metrics and traces. Take a look at this example [here](https://github.com/CAAPIM/layer7-operator/tree/main/example/otel-lgtm) and at the official documentation [here](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw11-1/install-configure-upgrade/configuring-opentelemetry-for-the-gateway.html)
+This configuration does not represent everything that you will need to configure the Gateway to emit OTel metrics and traces. Take a look at this example [here](https://github.com/CAAPIM/layer7-operator/tree/main/example/otel-lgtm) and at the official documentation [here](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/ContainerGateway11-2/install-configure-upgrade/configuring-opentelemetry-for-the-gateway.html)
 
 Config - Read more [here](https://github.com/CAAPIM/layer7-operator/blob/main/docs/gateway.md#gatewayspecappotel)
 
@@ -1045,6 +1104,21 @@ spec:
           existingSecret: graphman-encryption-secret
           key: SUBSCRIPTIONS_ENCRYPTION_PASSPHRASE
           # passphrase: 7layer
+```
+
+### Syncing specific directories
+For `dynamic` repository references you can limit the sync to specific directories within the remote repository using `directories`. This is useful when a single repository contains multiple bundles or environment-specific folders. Omitting `directories` (or an empty list) syncs the whole repository.
+```
+spec:
+  app:
+    repositoryReferences:
+      - name: combined-repo
+        type: dynamic
+        enabled: true
+        directories:
+        - l7GWMyFramework
+        - l7GWMySubscriptions
+        - l7GWMyAPIs
 ```
 
 [Back to Index](#index)
@@ -1246,7 +1320,17 @@ See the Gateway examples [here](https://github.com/CAAPIM/layer7-operator/tree/m
 
 In Dual mode the DMZ and Internal Gateways can be scaled independently.
 
-Config (single gateway) - Read more [here](https://github.com/CAAPIM/layer7-operator/blob/main/docs/gateway.md#gatewayspecappotk)
+Supported token stores are **MySQL**, **Oracle** and **Cassandra**.
+
+### Try it out
+The [example directory](https://github.com/CAAPIM/layer7-operator/tree/main/example) includes end-to-end OTK quickstarts for [single](https://github.com/CAAPIM/layer7-operator/tree/main/example/otk/single) and [dual](https://github.com/CAAPIM/layer7-operator/tree/main/example/otk/dual) mode. After placing a Gateway v11 license in `example/base/resources/secrets/license/license.xml` and deploying an ingress controller (`make contour` or `make contour-kind`), you can deploy a complete OTK Gateway with:
+```
+cd example
+make install mysql otk-single
+```
+
+### Single mode (MySQL)
+Config - Read more [here](https://github.com/CAAPIM/layer7-operator/blob/main/docs/gateway.md#gatewayspecappotk)
 
 ```
 apiVersion: security.brcmlabs.com/v1
@@ -1257,11 +1341,17 @@ spec:
   app:
     otk:
       enabled: true
-      initContainerImage: layer7api/otk-install:latest
+      initContainerImage: docker.io/caapim/otk-install:4.7.0
       type: single
+      port: 443
+      overrides:
+        enabled: true
+        createTestClients: true
+        testClientsRedirectUrlPrefix: https://gateway-otk-management.brcmlabs.com:443
       database:
         type: mysql
         create: true
+        dbUpgrade: true
         connectionName: OAuth
         auth:
           # A single secret containing all of the values defined here will be created
@@ -1272,11 +1362,9 @@ spec:
             username: otk_user
             password: otkUserPass
           readOnly:
-           # username: readonly_user
             username: readonly_user
             password: readonly_userPass
           admin:
-           # username: admin
             username: admin
             password: adminPass
         properties:
@@ -1294,9 +1382,152 @@ spec:
           databaseWaitTimeout: 60
 ```
 
+#### OTK overrides
+`otk.overrides` controls the behaviour of the OTK initContainer and post-install policies.
+
+| Field | Description |
+| ----- | ----------- |
+| `enabled` | Enable OTK overrides. |
+| `bootstrapDirectory` | initContainer bootstrap directory. Defaults to `/opt/SecureSpan/Gateway/node/default/etc/bootstrap/bundle/000OTK`. |
+| `skipInternalServerTools` | Skip the Internal Server Tools subSolutionKit install. Defaults to `false`. |
+| `enablePortalIntegration` | Install the Portal Integration subSolutionKit (does not perform portal integration). Defaults to `false`. |
+| `createTestClients` | Create OTK test clients (MySQL & Oracle). Defaults to `false`. |
+| `testClientsRedirectUrlPrefix` | Required when `createTestClients` is `true`. |
+| `managePostInstallPolicies` | Manage OTK post-install customization policies. Enabled by default; disable to manage them yourself via Graphman/Restman. |
+
+### Single mode (Cassandra)
+To use Cassandra as the token store, set `database.type: cassandra` and provide a `cassandra` block instead of `sql`.
+```
+apiVersion: security.brcmlabs.com/v1
+kind: Gateway
+metadata:
+  name: ssg
+spec:
+  app:
+    otk:
+      enabled: true
+      initContainerImage: docker.io/caapim/otk-install:4.7.0
+      type: single
+      database:
+        type: cassandra
+        connectionName: OAuth_Cassandra
+        create: true
+        auth:
+          gateway:
+            username: cassandra
+            password: 7layer
+        properties:
+          localDataCenterName: datacenter1
+        cassandra:
+          connectionPoints: cassandra
+          port: 9042
+          keyspace: otk_db
+          #driverConfig: "datastax-java-driver {basic.load-balancing-policy {local-datacenter: datacenter1}}"
+```
+
+### Dual mode (DMZ + Internal)
+In dual mode the OTK is split across two Gateways that can be scaled independently: a **DMZ** Gateway that faces clients and an **Internal** Gateway that holds the token store. Each Gateway is a separate Gateway Custom Resource — the DMZ Gateway points at the Internal Gateway via `internalGateway.url`, and the Internal Gateway owns the database configuration.
+
+`fipsCertificates` mounts the mTLS certificates used to secure traffic between the DMZ and Internal Gateways (referenced from a ConfigMap or Secret).
+
+DMZ Gateway (`type: dmz`):
+```
+apiVersion: security.brcmlabs.com/v1
+kind: Gateway
+metadata:
+  name: otk-ssg-dmz
+spec:
+  app:
+    otk:
+      enabled: true
+      initContainerImage: docker.io/caapim/otk-install:4.7.0
+      type: dmz
+      internalGateway:
+        #url: https://gateway-internal-otk.brcmlabs.com:8443
+        url: https://otk-ssg-internal.default.svc.cluster.local:8443
+      port: 443
+      database:
+        type: mysql
+        create: false
+        auth: {}
+        sql: {}
+```
+
+Internal Gateway (`type: internal`):
+```
+apiVersion: security.brcmlabs.com/v1
+kind: Gateway
+metadata:
+  name: otk-ssg-internal
+spec:
+  app:
+    otk:
+      enabled: true
+      initContainerImage: docker.io/caapim/otk-install:4.7.0
+      type: internal
+      fipsCertificates:
+      - name: otk-dmz-mtls-public-cert
+        enabled: true
+        type: configMap
+      database:
+        type: mysql
+        create: true
+        dbUpgrade: true
+        connectionName: OAuth
+        auth:
+          gateway:
+            username: otk_user
+            password: 7layer
+          readOnly:
+            username: readonly_user
+            password: readonly_userPass
+          admin:
+            username: otk_user
+            password: 7layer
+        properties:
+          minimumPoolSize: 3
+          maximumPoolSize: 15
+        sql:
+          databaseName: otk_db
+          jdbcUrl: jdbc:mysql://mysql.brcmlabs.com:3306/otk_db
+          jdbcDriverClass: com.mysql.cj.jdbc.Driver
+          manageSchema: true
+          databaseWaitTimeout: 60
+      overrides:
+        enabled: true
+        createTestClients: true
+```
+
 [Back to Index](#index)
 
 # Deployment Configuration
+
+## Image and Replicas
+These fields control the Gateway container image and how many replicas are deployed. They live under `spec.app`.
+
+| Field | Description |
+| ----- | ----------- |
+| `image` | The Container Gateway image to deploy. Should correspond to the top-level [`version`](#version). |
+| `replicas` | Number of Gateway pods to run. |
+| `imagePullPolicy` | Image pull policy (`IfNotPresent`, `Always`, `Never`). |
+| `imagePullSecrets` | References to secrets used to pull the image from a private registry. |
+
+```
+apiVersion: security.brcmlabs.com/v1
+kind: Gateway
+metadata:
+  name: ssg
+spec:
+  version: "11.2.1"
+  app:
+    replicas: 2
+    image: docker.io/caapim/gateway:11.2.1
+    imagePullPolicy: IfNotPresent
+    imagePullSecrets:
+    - name: my-registry-credentials
+```
+
+[Back to Index](#index)
 
 ## Annotations
 Annotations that apply to resources created by the Gateway Controller
@@ -1620,6 +1851,27 @@ spec:
 ### Note
 Liveness and Readiness Probes are required and cannot be disabled
 
+### Startup Probe
+A `startupProbe` can optionally be configured. Startup probes are useful for slow-starting containers — the kubelet holds off on liveness and readiness checks until the startup probe succeeds, avoiding premature restarts. It follows the standard Kubernetes probe schema. Leave it empty (`startupProbe: {}`) to disable it.
+```
+apiVersion: security.brcmlabs.com/v1
+kind: Gateway
+metadata:
+  name: ssg
+spec:
+  app:
+    startupProbe:
+      exec:
+        command:
+        - /bin/bash
+        - /opt/docker/rc.d/diagnostic/health_check.sh
+      initialDelaySeconds: 10
+      periodSeconds: 15
+      timeoutSeconds: 1
+      failureThreshold: 40
+      successThreshold: 1
+```
+
 [Back to Index](#index)
 
 ## TopologySpreadConstraints
@@ -1775,7 +2027,7 @@ spec:
 [Back to Index](#index)
 
 ## Redis
-This configuration enables integration with Redis Standalone or Sentinel. This is a [preview feature](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw11-1/install-configure-upgrade/connect-to-an-external-redis-datastore.html) on the Layer7 API Gateway.
+This configuration enables integration with Redis Standalone or Sentinel on the [Layer7 API Gateway](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/ContainerGateway11-2/install-configure-upgrade/connect-to-an-external-redis-datastore.html).
 
 Config - Read more [here](https://github.com/CAAPIM/layer7-operator/blob/feature_updates/docs/gateway.md#gatewayspecappredis)
 ```
@@ -1848,6 +2100,66 @@ spec:
           #   -----END CERTIFICATE-----
       additionalConfigs: []
 ```
+
+### Additional Redis connections
+`redis.default` configures the primary connection. `additionalConfigs` lets you define one or more **named** additional Redis connections (for example a second Sentinel cluster), each with its own auth and TLS settings. Per-connection tuning fields (`name`, `groupName`, `commandTimeout`, `connectTimeout`, `testOnStart`) are also available.
+```
+apiVersion: security.brcmlabs.com/v1
+kind: Gateway
+metadata:
+  name: ssg
+spec:
+  app:
+    redis:
+      enabled: true
+      default:
+        # ... primary connection as above ...
+        type: standalone
+        standalone:
+          host: 192.168.1.10
+          port: 30036
+      additionalConfigs:
+      - name: "redis123"
+        enabled: true
+        type: sentinel
+        commandTimeout: 5000
+        connectTimeout: 10000
+        testOnStart: true
+        auth:
+          enabled: true
+          username: user
+          #passwordPlaintext: password
+          passwordEncoded: esfksepofksepofksopef12312po3%$(%$($))
+        sentinel:
+          masterSet: mymaster
+          nodes:
+          - host: 192.168.1.11
+            port: 26379
+          - host: 192.168.1.12
+            port: 26379
+          - host: 192.168.1.13
+            port: 26379
+        ssl:
+          enabled: true
+          verifyPeer: true
+          existingSecretName: redis-ssl-cert
+          existingSecretKey: redis123-redis.crt
+```
+
+You can mount the TLS certificates for these connections using the top-level `redis.certs` list (referencing a Kubernetes secret):
+```
+spec:
+  app:
+    redis:
+      certs:
+      - enabled: true
+        secretName: redis-ssl-cert
+        key: redis.crt
+      - enabled: true
+        secretName: ssg-shared-state-client-configuration
+        key: redis123-redis.crt
+```
+
 ### Additional Gateway Config for Redis
 You will need to set the following [system-properties](#system-properties) to take advantage of the Redis integration
 ```
@@ -1858,17 +2170,17 @@ You will need to set the following [system-properties](#system-properties) to ta
 
 [Back to Index](#index)
 
-## Shared State Preview Features
-There are two preview features that you may choose to enable with Gateway v11.1.1 onwards.
-- [Apply Distributed Rate Limit Assertion (Preview)](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw11-1/policy-assertions/assertion-palette/service-availability-assertions/apply-distributed-rate-limit-assertion.html)
-- [Key Value Storage Assertions (Preview)](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw11-1/policy-assertions/assertion-palette/service-availability-assertions/key-value-storage-assertions.html)
+## Shared State Features
+There are two features that you may choose to enable with Gateway v11.1.1 onwards.
+- [Apply Distributed Rate Limit Assertion](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/ContainerGateway11-2/policy-assertions/assertion-palette/service-availability-assertions/apply-distributed-rate-limit-assertion.html)
+- [Key Value Storage Assertions](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/ContainerGateway11-2/policy-assertions/assertion-palette/service-availability-assertions/key-value-storage-assertions.html)
 
-To use the [Apply Distributed Rate Limit Assertion (Preview)](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw11-1/policy-assertions/assertion-palette/service-availability-assertions/apply-distributed-rate-limit-assertion.html), set the following in system-properties to redis or externalhazelcast
+To use the [Apply Distributed Rate Limit Assertion](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/ContainerGateway11-2/policy-assertions/assertion-palette/service-availability-assertions/apply-distributed-rate-limit-assertion.html), set the following in system-properties to redis or externalhazelcast
 ```
 # com.l7tech.server.extension.sharedRateLimiterProvider=redis
 ```
 
-To use the [Key Value Storage Assertions (Preview)](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/congw11-1/policy-assertions/assertion-palette/service-availability-assertions/key-value-storage-assertions.html), set sharedKeyValueStoreProvider in system-properties to redis or externalhazelcast
+To use the [Key Value Storage Assertions](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/ContainerGateway11-2/policy-assertions/assertion-palette/service-availability-assertions/key-value-storage-assertions.html), set sharedKeyValueStoreProvider in system-properties to redis or externalhazelcast
 ```
 # com.l7tech.external.assertions.keyvaluestore.sharedKeyValueStoreProvider=redis
 # com.l7tech.external.assertions.keyvaluestore.storeIdList=GW_STORE_ID
