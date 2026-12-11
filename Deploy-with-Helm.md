@@ -1,9 +1,10 @@
 # Deploy the Layer7 Operator with Helm
-The Layer7 Operator can be installed with [Helm](https://helm.sh/). This is the recommended option if you already manage your cluster workloads with Helm. The chart source lives in the [Operator repository](https://github.com/CAAPIM/layer7-operator/tree/main/charts/layer7-operator) and is published to [https://caapim.github.io/layer7-operator/](https://caapim.github.io/layer7-operator/).
+The Layer7 Operator can be installed with [Helm](https://helm.sh/). This is the recommended option if you already manage your cluster workloads with Helm. The chart source lives in the [Operator repository](https://github.com/CAAPIM/layer7-operator/tree/main/charts/layer7-operator) and is published as an OCI artifact to the Broadcom Artifactory Helm registry (`oci://layer7.packages.broadcom.com/charts/layer7-operator`). The previous `https://caapim.github.io/layer7-operator/` Helm repository is no longer used for new releases, so `helm repo add` is not required.
 
 ## Index
 * [Requirements](#requirements)
 * [Install cert-manager](#install-cert-manager)
+* [Login to the Broadcom Artifactory registry](#login-to-the-broadcom-artifactory-registry)
 * [Install the Layer7 Operator](#install-the-layer7-operator)
 * [Watch specific namespaces](#watch-specific-namespaces)
 * [Configuration](#configuration)
@@ -17,7 +18,8 @@ The Layer7 Operator can be installed with [Helm](https://helm.sh/). This is the 
 
 ## Requirements
 - A Kubernetes cluster and cluster privileges to install (the chart creates cluster-scoped RBAC and webhook configurations).
-- [Helm](https://helm.sh/docs/intro/install/) >= 3.7
+- [Helm](https://helm.sh/docs/intro/install/) >= 3.8 (OCI registry support)
+- Access to the Broadcom Artifactory Helm registry, see [Login to the Broadcom Artifactory registry](#login-to-the-broadcom-artifactory-registry).
 - [cert-manager](https://cert-manager.io/) — required for the Operator's Validating and Mutating Webhooks (unless you supply your own TLS secret, see [Using an existing webhook certificate](#using-an-existing-webhook-certificate)).
 
 ## Install cert-manager
@@ -31,18 +33,20 @@ _**Note: Wait until all cert-manager resources are ready before continuing.**_
 kubectl get all -n cert-manager
 ```
 
+## Login to the Broadcom Artifactory registry
+The chart is hosted in the Broadcom Artifactory Helm registry and requires authentication. See [Downloading APIM Artifacts from Broadcom Artifactory](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/overview/apim/downloading-apim-artifacts-from-broadcom-artifactory.html) for how to obtain a registry token (or an API key for CI/CD use).
+```
+helm registry login layer7.packages.broadcom.com -u <email> -p <registry-token>
+```
+
 ## Install the Layer7 Operator
-Add the Layer7 Operator Helm repository:
+Install the Operator directly from the OCI registry, there is no `helm repo add`/`helm repo update` step:
 ```
-helm repo add layer7-operator https://caapim.github.io/layer7-operator/
+helm upgrade -i layer7-operator oci://layer7.packages.broadcom.com/charts/layer7-operator -n layer7-operator-system --create-namespace
 ```
-Update your repositories:
+To pin a chart version (chart `0.3.0` installs Operator `v1.3.1`):
 ```
-helm repo update
-```
-Install the Operator:
-```
-helm upgrade -i layer7-operator layer7-operator/layer7-operator -n layer7-operator-system --create-namespace
+helm upgrade -i layer7-operator oci://layer7.packages.broadcom.com/charts/layer7-operator --version 0.3.0 -n layer7-operator-system --create-namespace
 ```
 
 Watch for the Layer7 Operator pod to be ready:
@@ -55,7 +59,7 @@ By default the Operator watches **all** namespaces for Layer7 custom resources (
 ## Watch specific namespaces
 To restrict the Operator to specific namespaces, set `managedNamespaces`:
 ```
-helm upgrade -i layer7-operator layer7-operator/layer7-operator \
+helm upgrade -i layer7-operator oci://layer7.packages.broadcom.com/charts/layer7-operator \
   -n layer7-operator-system --create-namespace \
   --set 'managedNamespaces={ns1,ns2,ns3}'
 ```
@@ -67,7 +71,7 @@ managedNamespaces:
 - ns3
 ```
 ```
-helm upgrade -i layer7-operator layer7-operator/layer7-operator \
+helm upgrade -i layer7-operator oci://layer7.packages.broadcom.com/charts/layer7-operator \
   -n layer7-operator-system --create-namespace -f values.yaml
 ```
 
@@ -81,7 +85,7 @@ Values can be supplied with `--set` or a values file (`-f values.yaml`). The ful
 | `replicas` | Number of Operator replicas (leader election). | `1` |
 | `image.registry` | Operator image registry. | `docker.io` |
 | `image.repository` | Operator image repository. | `caapim/layer7-operator` |
-| `image.tag` | Operator image tag. | `v1.3.0` |
+| `image.tag` | Operator image tag. | `v1.3.1` |
 | `image.pullPolicy` | Image pull policy. | `IfNotPresent` |
 | `image.pullSecrets` | Image pull secrets for private registries. | `[]` |
 | `webhook.enabled` | Create Validating and Mutating webhook configurations. | `true` |
@@ -109,7 +113,7 @@ To pull the Operator image from a private registry, create an image pull secret 
 image:
   registry: my-registry.example.com
   repository: caapim/layer7-operator
-  tag: v1.3.0
+  tag: v1.3.1
   pullSecrets:
     - my-registry-credentials
 ```
@@ -139,10 +143,27 @@ proxy:
 ```
 
 ## Upgrade
+Helm installs the CRDs in the chart's `crds/` directory on first install only. `helm upgrade` does **not** update them, so new or changed fields in a newer chart (for example `spec.app.gemfire` and `spec.app.kubernetesGateway` in Operator v1.3.1) are not available until you apply the CRDs yourself.
+
+1. Make sure you are logged in to the registry, see [Login to the Broadcom Artifactory registry](#login-to-the-broadcom-artifactory-registry).
+2. Pull the chart version you are upgrading to and apply its CRDs:
 ```
-helm repo update
-helm upgrade -i layer7-operator layer7-operator/layer7-operator -n layer7-operator-system
+helm pull oci://layer7.packages.broadcom.com/charts/layer7-operator --version <chart-version> --untar --untardir /tmp/layer7-operator-chart
+kubectl apply --server-side --force-conflicts -f /tmp/layer7-operator-chart/layer7-operator/crds/
 ```
+3. Upgrade the release:
+```
+helm upgrade layer7-operator oci://layer7.packages.broadcom.com/charts/layer7-operator --version <chart-version> -n layer7-operator-system
+```
+
+Chart `0.3.0` (Operator `v1.3.1`) also adds RBAC for `gateway.networking.k8s.io` resources (`gateways`, `httproutes`, `tlsroutes`, `backendtlspolicies`) and read access to `replicasets`. These are applied by `helm upgrade`, no manual step is needed.
+
+### Migrating from the gh-pages Helm repository
+If you previously installed with `helm repo add layer7-operator https://caapim.github.io/layer7-operator/`, remove it and upgrade from the OCI registry. Your existing release is reused:
+```
+helm repo remove layer7-operator
+```
+Then follow the steps above.
 
 ## Uninstall
 ```

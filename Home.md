@@ -7,7 +7,7 @@ The Layer7 Operator, built using the [Operator SDK](https://github.com/operator-
 - [cert-manager](https://cert-manager.io/) if using cluster install
 
 ## Latest Release
-[View the latest release here](https://github.com/CAAPIM/layer7-operator/releases/latest)
+[View the latest release here](https://github.com/Broadcom/layer7-operator/releases/latest)
 
 ## Index
 * [Getting Started](./Getting-Started)
@@ -34,8 +34,16 @@ The labels for the cluster-wide deployment have been updated, you will receive a
 If you are using the Layer7 Operator for the first time, we recommend using the latest version otherwise you can either force the upgrade or delete the Operator deployment prior to upgrading.
 
 ```
-kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.3.0/cw-bundle.yaml --force
+kubectl apply -f https://github.com/Broadcom/layer7-operator/releases/download/v1.3.1/cw-bundle.yaml --force
 ```
+
+
+### Upgrading to v1.3.1
+v1.3.1 adds new Gateway fields (`spec.app.gemfire`, `spec.app.kubernetesGateway`), changes the Redis `verifyPeer` default to `true` when TLS is enabled, adds `portalMeta.httpMethods` to L7Api, and needs extra RBAC for Gateway API resources and ReplicaSets.
+
+* **kubectl** - re-apply `bundle.yaml` or `cw-bundle.yaml` from the v1.3.1 release. CRDs and RBAC are included.
+* **Helm** - `helm upgrade` does not update CRDs. Apply the CRDs from the new chart first, see [Deploy with Helm - Upgrade](./Deploy-with-Helm#upgrade).
+* Release artifacts are now published from the Broadcom GitHub organization and the Helm chart from the Broadcom Artifactory OCI registry, see [Deploy the Layer7 Operator](./Deploy-the-Layer7-Operator) and [Deploy with Helm](./Deploy-with-Helm).
 
 ## Compatibility Matrix
 The Layer7 Operator graphman client is strongly typed, meaning changes to the Graphman Schema can cause breaking changes between versions of the Operator/Gateways.
@@ -44,6 +52,7 @@ The Layer7 Operator graphman client is strongly typed, meaning changes to the Gr
 
 | Operator Version    | Gateway Versions
 | ------------------- | ---------------------------------------------
+| `v1.3.1`            | `11.2.x`
 | `v1.3.0`            | `11.2.x`
 | `v1.2.2`            | `11.1.2, 11.1.3, *11.2.x`
 | `v1.2.1`            | `11.1.2`

@@ -29,7 +29,7 @@ Here are the highlights of the Layer7 Operator:
     * The Layer7 Operator supports the same deployment options for the Layer7 API Gateway as its Helm chart does, including support for [initContainers](https://github.com/CAAPIM/layer7-operator/wiki/Gateway-Custom-Resource#init-containers) but excluding sub-charts to deploy optional integrations.
 
 * **Helm Deployment for the Layer7 Operator**
-    * The Layer7 Operator itself can be deployed using [Helm](https://github.com/CAAPIM/layer7-operator/tree/main/charts/layer7-operator). Then, the Layer7 Operator can deploy and manage gateways using Gateway custom resources instead of Helm.
+    * The Layer7 Operator itself can be deployed using [Helm](./Deploy-with-Helm) from the Broadcom Artifactory OCI registry (`oci://layer7.packages.broadcom.com/charts/layer7-operator`). Then, the Layer7 Operator can deploy and manage gateways using Gateway custom resources instead of Helm.
 
 * **Operator Hub Deployment for the Layer7 Operator**
     * The Layer7 Operator can also be installed from [Operator Hub](https://operatorhub.io/operator/layer7-operator) using the [Operator Lifecycle Manager](https://olm.operatorframework.io/) with specific support for [Openshift](https://docs.openshift.com/container-platform/4.15/operators/understanding/olm-understanding-operatorhub.html).
@@ -45,6 +45,12 @@ Here are the highlights of the Layer7 Operator:
 
 * **External Secrets Management**
     * The Layer7 Operator can synchronize external secrets via the Kubernetes [External Secrets Operator](https://external-secrets.io/latest/) with Layer7 API Gateway stored passwords.
+
+* **Kubernetes Gateway API**
+    * The Layer7 Operator can manage Gateway API `Gateway`, `HTTPRoute`, `TLSRoute` and `BackendTLSPolicy` resources for a Gateway, independently of Ingress. See [Kubernetes Gateway API](./Gateway-Custom-Resource#kubernetes-gateway-api).
+
+* **Shared State with Redis or Tanzu GemFire**
+    * Gateways can use [Redis](./Gateway-Custom-Resource#redis) or [Tanzu GemFire](./Gateway-Custom-Resource#tanzu-gemfire) as an external shared state backend.
 
 ## Prerequisites
 * [Kubernetes](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/ContainerGateway11-2/release-notes_cgw/requirements-and-compatibility.html#concept.dita_req_comp_refresh_gw10cr2_containerplatform)
@@ -62,6 +68,7 @@ The Layer7 Operator graphman client is strongly typed, meaning changes to the Gr
 
 | Operator Version    | Gateway Versions
 | ------------------- | ---------------------------------------------
+| `v1.3.1`            | `11.2.x`
 | `v1.3.0`            | `11.2.x`
 | `v1.2.2`            | `11.1.2, 11.1.3, *11.2.x`
 | `v1.2.1`            | `11.1.2`
@@ -116,7 +123,7 @@ _**Again, in most cases, a cluster deployment is recommended. However, in some c
 
   #### Deploy the Layer7 Operator
   ```
-  kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.3.0/cw-bundle.yaml
+  kubectl apply -f https://github.com/Broadcom/layer7-operator/releases/download/v1.3.1/cw-bundle.yaml
   ```
   
   Watch for the Layer7 Operator pod to be ready:
@@ -167,7 +174,7 @@ _**Again, in most cases, a cluster deployment is recommended. However, in some c
 
   #### Deploy the Layer7 Operator
   ```
-  kubectl apply -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.3.0/bundle.yaml
+  kubectl apply -f https://github.com/Broadcom/layer7-operator/releases/download/v1.3.1/bundle.yaml
   ```
 
   Watch for the Layer7 Operator pod to be ready:
@@ -462,14 +469,14 @@ kubectl delete secret gateway-license
   _**If you are sharing your cluster with other people going through this getting started guide at the same time, then stop here. The following command to uninstall the Layer7 Operator will also remove the cluster wide custom resource definitions being used by those people. Those can be removed by having the last person to complete this getting started guide execute the following command.**_
 
   ```
-  kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.3.0/bundle.yaml
+  kubectl delete -f https://github.com/Broadcom/layer7-operator/releases/download/v1.3.1/bundle.yaml
   ```
 </details>
 <details>
   <summary><B>Cluster Deployment</B></summary>
 
   ```
-  kubectl delete -f https://github.com/CAAPIM/layer7-operator/releases/download/v1.3.0/cw-bundle.yaml
+  kubectl delete -f https://github.com/Broadcom/layer7-operator/releases/download/v1.3.1/cw-bundle.yaml
   ```
 
   If you deployed cert-manager

@@ -42,6 +42,7 @@ This section is complimentary to the API Docs above providing a comprehensive vi
   * [Gateway Application Ports](#gateway-application-ports)
   * [Service Configuration](#service-configuration)
   * [Ingress Configuration](#ingressroute-configuration)
+  * [Kubernetes Gateway API](#kubernetes-gateway-api)
   * [Java Args](#java-args)
   * [System Properties](#system-properties)
   * [Cluster-Wide Properties](#cluster-wide-properties)
@@ -84,6 +85,7 @@ This section is complimentary to the API Docs above providing a comprehensive vi
 * [Third Party Integrations](#third-party-integrations)
   * [Hazelcast](#hazelcast)
   * [Redis](#redis)
+  * [Tanzu GemFire](#tanzu-gemfire)
   * [Shared State Features](#shared-state-features)
   * [MySQL](#mysql)
 
@@ -757,6 +759,119 @@ spec:
         - gateway-otk-management.brcmlabs.com
         secretName: brcmlabs
 ```
+
+[Back to Index](#index)
+
+## Kubernetes Gateway API
+Available from Operator v1.3.1. The Operator can manage [Kubernetes Gateway API](https://gateway-api.sigs.k8s.io/) resources (`gateway.networking.k8s.io/v1`) for a Gateway deployment. This is configured independently of `ingress`, both can be enabled at the same time. The Operator creates and owns the `Gateway` (optional), `HTTPRoute`, `TLSRoute` and `BackendTLSPolicy` resources, certificates are always externally managed.
+
+### Requirements
+- Kubernetes v1.34 or later.
+- Gateway API **standard channel** CRDs and a Gateway API implementation (for example Envoy Gateway) with a `GatewayClass`. BackendTLSPolicy requires CRDs v1.4+, TLSRoute (TLS passthrough) requires v1.5+. Your implementation must support the resources you enable.
+- The Operator registers its Gateway API watches at startup. **Restart the Operator** after installing or removing the Gateway API CRDs.
+- The Operator needs RBAC for `gateways`, `httproutes`, `tlsroutes` and `backendtlspolicies`. The v1.3.1 bundles and Helm chart `0.3.0` include this.
+
+> Gateway API CRDs are cluster-scoped. Deleting them deletes every Gateway, HTTPRoute, TLSRoute and BackendTLSPolicy in the cluster. Check for existing CRDs first with `kubectl get crd | grep gateway.networking.k8s.io` and do not replace ones owned by your platform.
+
+Config - Read more [here](https://github.com/CAAPIM/layer7-operator/blob/main/docs/gateway.md#gatewayspecappkubernetesgateway)
+
+### Managed Gateway with HTTPS termination and backend TLS
+The Operator creates the `Gateway`, one `HTTPRoute` per hostname and a `BackendTLSPolicy` so the Gateway API implementation re-encrypts traffic to the Layer7 Gateway.
+```
+apiVersion: security.brcmlabs.com/v1
+kind: Gateway
+metadata:
+  name: ssg
+spec:
+  app:
+    kubernetesGateway:
+      enabled: true
+      gateway:
+        create: true
+        gatewayClassName: eg
+        tls:
+          existingSecretName: gateway-listener-tls
+      httpRoute:
+        enabled: true
+        rules:
+        - hostname: gateway.brcmlabs.com
+          port: 8443
+          matches:
+          - path:
+              type: PathPrefix
+              value: /
+        - hostname: gateway-management.brcmlabs.com
+          backend: management
+          port: 9443
+      tlsRoute:
+        enabled: false
+      backendTLSPolicy:
+        enabled: true
+        validation:
+          hostname: gateway.brcmlabs.com
+          caCertificateRefs:
+          - group: ""
+            kind: ConfigMap
+            name: gateway-backend-ca
+```
+- `gateway-listener-tls` is a `kubernetes.io/tls` Secret in the Gateway's namespace and must cover every route hostname.
+- `gateway-backend-ca` is a ConfigMap in the Gateway's namespace containing the CA that signed the Layer7 Gateway's backend certificate. Apply the backend key to the Gateway with [External Keys](#external-keys).
+- `port` is the **Service** port, not the pod target port.
+- `backend` is empty for the main Service or `management` for the management Service (requires `app.management.service.enabled: true`).
+- `matches` and `filters` take standard `HTTPRouteMatch`/`HTTPRouteFilter` values. If `matches` is omitted a `PathPrefix: /` match is generated.
+
+### Shared (existing) Gateway
+To attach routes to a Gateway you manage yourself, set `gateway.create: false` and reference it. The Operator then only creates routes and policies.
+```
+spec:
+  app:
+    kubernetesGateway:
+      enabled: true
+      gateway:
+        create: false
+        existingRef:
+          name: shared-gateway
+          namespace: ""
+      httpRoute:
+        enabled: true
+        rules:
+        - hostname: gateway.brcmlabs.com
+          port: 8443
+```
+
+### TLS passthrough
+Clients connect straight to the Layer7 Gateway's own certificate. No listener certificate or BackendTLSPolicy is needed.
+```
+spec:
+  app:
+    kubernetesGateway:
+      enabled: true
+      gateway:
+        create: true
+        gatewayClassName: eg
+      httpRoute:
+        enabled: false
+      tlsRoute:
+        enabled: true
+        rules:
+        - hostname: gateway.brcmlabs.com
+          port: 8443
+      backendTLSPolicy:
+        enabled: false
+```
+
+### Behavior and validation
+These checks run in the validating webhook and again during reconciliation (webhooks are optional), an invalid configuration is rejected with a `spec.app.kubernetesGateway: ...` error.
+- `gateway.create: true` requires `gateway.gatewayClassName`. `gateway.create: false` requires `gateway.existingRef.name`.
+- A managed Gateway needs `httpRoute` or `tlsRoute`, but not both. Use an existing Gateway to mix them.
+- A managed Gateway with `httpRoute` requires `gateway.tls.existingSecretName`.
+- `httpRoute.enabled` and `backendTLSPolicy.enabled` default to `true` when omitted once `kubernetesGateway.enabled` is `true`. `tlsRoute.enabled` defaults to `false`.
+- `httpRoute.rules` are grouped per hostname into one `HTTPRoute`, with a maximum of 16 rules and 128 matches per hostname. `tlsRoute.rules` allows up to 64 rules and each requires a `hostname`.
+- `backendTLSPolicy.validation` needs exactly one of `caCertificateRefs` (ConfigMaps, max 8) or `wellKnownCACertificates: System`. `hostname` defaults to `<gateway-name>.<namespace>.svc.cluster.local`.
+- `backendTLSPolicy.excludePorts` lists Service ports that are not targeted. When set, every targeted port must be named in the Service.
+- `labels` and `annotations` can be set for all generated resources (`kubernetesGateway.labels`/`annotations`) or per resource (`gateway`, `httpRoute`, `tlsRoute`, `backendTLSPolicy`). Keys you remove are also removed from the generated resources, keys added by other controllers are kept.
+
+See the [Gateway API example](https://github.com/CAAPIM/layer7-operator/tree/main/example/ingress/gatewayv1) for a Kind based walkthrough.
 
 [Back to Index](#index)
 
@@ -2101,6 +2216,10 @@ spec:
       additionalConfigs: []
 ```
 
+> **Changes in v1.3.1**
+> - `verifyPeer` now defaults to `true` when `ssl.enabled` is `true` (it was previously `false` when omitted). Set `verifyPeer: false` explicitly to skip certificate verification.
+> - `existingSecret` must now contain a key called `sharedstate_client.yaml` (previously `redis.properties`/`redis.crt`). Redis and [Tanzu GemFire](#tanzu-gemfire) share this one secret, so if both are enabled `redis.existingSecret` and `gemfire.existingSecret` must be identical, or both left empty for the Operator to manage it. A mismatch is rejected by the webhook.
+
 ### Additional Redis connections
 `redis.default` configures the primary connection. `additionalConfigs` lets you define one or more **named** additional Redis connections (for example a second Sentinel cluster), each with its own auth and TLS settings. Per-connection tuning fields (`name`, `groupName`, `commandTimeout`, `connectTimeout`, `testOnStart`) are also available.
 ```
@@ -2170,17 +2289,119 @@ You will need to set the following [system-properties](#system-properties) to ta
 
 [Back to Index](#index)
 
+## Tanzu GemFire
+Available from Operator v1.3.1. This configuration enables integration with an external [Tanzu GemFire](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/11-2/install-configure-upgrade/connect-to-a-gemfire-datastore/connect-to-an-external-gemfire-datastore.html) cluster as a shared state backend for the Layer7 API Gateway. It can be used alongside [Redis](#redis) on the same Gateway, for example to store Portal API keys in GemFire while Redis backs the Portal state store.
+
+For background on the Gateway side of this integration, see [Connect to an External Tanzu GemFire Datastore (Kubernetes)](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/ContainerGateway11-2/install-configure-upgrade/connect-to-a-gemfire-datastore/connect-to-an-external-tanzu-gemfire-datastore-kubernetes-.html).
+
+Prerequisites
+- A GemFire cluster with the Layer7 function and security jars deployed and the regions created. Both jars ship in `Layer7_API_Gateway_Gemfire_Extension_11.#.#.zip` from the Broadcom Support Download Center. The [GemFire example](https://github.com/CAAPIM/layer7-operator/tree/main/example/gemfire) shows how to stand up and bootstrap a cluster.
+- Redis and GemFire share one `sharedstate_client.yaml`, see the [Redis](#redis) note on `existingSecret`.
+
+Config - Read more [here](https://github.com/CAAPIM/layer7-operator/blob/main/docs/gateway.md#gatewayspecappgemfire)
+```
+apiVersion: security.brcmlabs.com/v1
+kind: Gateway
+metadata:
+  name: ssg
+spec:
+  app:
+    gemfire:
+      enabled: true
+      testOnStart: true
+    # existingSecret: ssg-shared-state-client-configuration
+      locators:
+      - host: cluster1-locator-clusterip
+        port: 10334
+    # region names only need to be set if you changed them from the defaults
+    # gwKeyValueRegionName: layer7gw_keyvalue
+    # gwCounterRegionName: layer7gw_counter
+    # gwRateLimiterRegionName: layer7gw_ratelimiter
+    # gwSortedSetRegionName: layer7gw_sortedset
+    # dynamicProperties:
+    #   <gemfire-client-property>: <value>
+      auth:
+        enabled: false
+      ssl:
+        enabled: false
+```
+
+| Field | Description |
+| ----- | ----------- |
+| `enabled` | Turns the GemFire shared state client on. |
+| `testOnStart` | Verifies connectivity to the locators when the Gateway node starts. |
+| `locators` | List of `host`/`port` pairs for the GemFire locators. |
+| `existingSecret` | Mounts an existing secret instead of an Operator managed one. Must contain a key called `sharedstate_client.yaml`. Must match `redis.existingSecret` if Redis is also enabled. |
+| `certs` | `[]{enabled, secretName, key}` additional secrets to mount that hold keystore/truststore files, `key` must match the file referenced in `existingSecret`. |
+| `gwKeyValueRegionName`, `gwCounterRegionName`, `gwRateLimiterRegionName`, `gwSortedSetRegionName` | Region name overrides. Defaults are `layer7gw_keyvalue`, `layer7gw_counter`, `layer7gw_ratelimiter` and `layer7gw_sortedset`. |
+| `auth` | `{enabled, username, passwordEncoded, passwordPlaintext}`. |
+| `dynamicProperties` | Map of additional GemFire client properties. |
+| `ssl` | See below. |
+
+### Authentication
+```
+spec:
+  app:
+    gemfire:
+      enabled: true
+      locators:
+      - host: cluster1-locator-clusterip
+        port: 10334
+      auth:
+        enabled: true
+        username: gemfireadmin
+        passwordPlaintext: <password>
+      # passwordEncoded: <encoded-password>
+```
+
+### SSL/TLS
+`keystoreType` and `truststoreType` default to `JKS` and also support `PKCS12`. `existingSecretKey` defaults to `keystore.jks`/`truststore.jks`, the file is always mounted in the Gateway as `keystore.jks`/`truststore.jks` regardless of type. `enabledComponents` defaults to all components. Auth and SSL can be enabled together.
+```
+spec:
+  app:
+    gemfire:
+      enabled: true
+      locators:
+      - host: cluster1-locator-clusterip
+        port: 10334
+      ssl:
+        enabled: true
+        keystoreType: PKCS12
+        truststoreType: PKCS12
+        keystore:
+          existingSecretName: cluster1-cert
+          existingSecretKey: keystore.p12
+          passwordPlaintext: <cluster1-cert-password>
+        truststore:
+          existingSecretName: cluster1-cert
+          existingSecretKey: truststore.p12
+          passwordPlaintext: <cluster1-cert-password>
+```
+
+### Additional Gateway Config for GemFire
+Set the provider system properties (or cluster-wide properties) to `externalgemfire` for the features you want to back with GemFire.
+```
+# com.l7tech.server.extension.sharedKeyValueStoreProvider=externalgemfire
+# com.l7tech.server.extension.sharedCounterProvider=externalgemfire
+# com.l7tech.server.extension.sharedRateLimiterProvider=externalgemfire
+# com.l7tech.external.assertions.keyvaluestore.storeIdList=GW_STORE_ID
+# com.l7tech.external.assertions.gemfireprovider.requireAuth=false
+```
+`requireAuth=false` applies when `gemfire.auth.enabled` is `false`.
+
+[Back to Index](#index)
+
 ## Shared State Features
 There are two features that you may choose to enable with Gateway v11.1.1 onwards.
 - [Apply Distributed Rate Limit Assertion](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/ContainerGateway11-2/policy-assertions/assertion-palette/service-availability-assertions/apply-distributed-rate-limit-assertion.html)
 - [Key Value Storage Assertions](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/ContainerGateway11-2/policy-assertions/assertion-palette/service-availability-assertions/key-value-storage-assertions.html)
 
-To use the [Apply Distributed Rate Limit Assertion](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/ContainerGateway11-2/policy-assertions/assertion-palette/service-availability-assertions/apply-distributed-rate-limit-assertion.html), set the following in system-properties to redis or externalhazelcast
+To use the [Apply Distributed Rate Limit Assertion](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/ContainerGateway11-2/policy-assertions/assertion-palette/service-availability-assertions/apply-distributed-rate-limit-assertion.html), set the following in system-properties to redis, externalgemfire or externalhazelcast
 ```
 # com.l7tech.server.extension.sharedRateLimiterProvider=redis
 ```
 
-To use the [Key Value Storage Assertions](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/ContainerGateway11-2/policy-assertions/assertion-palette/service-availability-assertions/key-value-storage-assertions.html), set sharedKeyValueStoreProvider in system-properties to redis or externalhazelcast
+To use the [Key Value Storage Assertions](https://techdocs.broadcom.com/us/en/ca-enterprise-software/layer7-api-management/api-gateway/ContainerGateway11-2/policy-assertions/assertion-palette/service-availability-assertions/key-value-storage-assertions.html), set sharedKeyValueStoreProvider in system-properties to redis, externalgemfire or externalhazelcast
 ```
 # com.l7tech.external.assertions.keyvaluestore.sharedKeyValueStoreProvider=redis
 # com.l7tech.external.assertions.keyvaluestore.storeIdList=GW_STORE_ID
